@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.DS_Store
+.env
+.env.*
+_raw/
+_imports/
+*.zip
+site/data-overview.js
+site/data-bodies.js

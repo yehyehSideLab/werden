@@ -1,0 +1,83 @@
+{
+  "schema_version": "2.0",
+  "catalog_version": "2026.1-oss",
+  "updated_at": "2026-12-28",
+  "purpose": "可配置双层分类词表：顶层对应知识库主目录，二级标签控制在 2-6 字，可直接按需增删修改。",
+  "tags": [
+    {
+      "id": "kb.01",
+      "depth": 1,
+      "parent_id": null,
+      "code": "01",
+      "folder": "01_行为与认知",
+      "name": "行为与认知",
+      "definition": "人的感知注意、内在动机、博弈决策、行为设计与心智学习。"
+    },
+    {
+      "id": "kb.02",
+      "depth": 1,
+      "parent_id": null,
+      "code": "02",
+      "folder": "02_信息与媒介",
+      "name": "信息与媒介",
+      "definition": "模型表征、多模态交互、知识检索、数据可视化与传播叙事。"
+    },
+    {
+      "id": "kb.03",
+      "depth": 1,
+      "parent_id": null,
+      "code": "03",
+      "folder": "03_产品与技术",
+      "name": "产品与技术",
+      "definition": "智能体编排、软件工程、产品与体验设计、组织协作与前沿硬件。"
+    },
+    {
+      "id": "kb.04",
+      "depth": 1,
+      "parent_id": null,
+      "code": "04",
+      "folder": "04_投资与经济",
+      "name": "投资与经济",
+      "definition": "宏观周期、行业与公司分析、金融市场、交易赔率与组织秩序。"
+    },
+    {
+      "id": "kb.05",
+      "depth": 1,
+      "parent_id": null,
+      "code": "05",
+      "folder": "05_人文漫游",
+      "name": "人文漫游",
+      "definition": "历史制度、文明艺术、哲学漫思与日常博物观察。"
+    },
+
+    { "id": "kb.01.perception", "depth": 2, "parent_id": "kb.01", "name": "感知与注意", "subfolder": "认知模型", "definition": "知觉机制、注意力分配与认知负荷。", "keywords": ["知觉", "注意力", "格式塔", "认知负荷", "观察", "感知"] },
+    { "id": "kb.01.motivation", "depth": 2, "parent_id": "kb.01", "name": "动机与欲望", "subfolder": "人群洞察", "definition": "内在驱动力、用户访谈洞察与消费选择。", "keywords": ["动机", "欲望", "需求", "用户画像", "访谈", "深访", "驱动"] },
+    { "id": "kb.01.decision", "depth": 2, "parent_id": "kb.01", "name": "博弈与决策", "subfolder": "决策与博弈", "definition": "不确定性下的概率判断、认知偏差与博弈均衡。", "keywords": ["博弈", "决策", "纳什", "均衡", "概率", "偏差", "激励"] },
+    { "id": "kb.01.behavior", "depth": 2, "parent_id": "kb.01", "name": "行为设计", "subfolder": "行为设计", "definition": "习惯回路、触发机制与助推干预。", "keywords": ["习惯", "行为设计", "fogg", "触发", "助推", "留存", "反馈"] },
+    { "id": "kb.01.learning", "depth": 2, "parent_id": "kb.01", "name": "学习与心力", "subfolder": "个人随笔", "definition": "刻意练习、心智类比、情绪复盘与精力校准。", "keywords": ["学习", "心力", "复盘", "类比", "情绪", "专注", "反思"] },
+
+    { "id": "kb.02.representation", "depth": 2, "parent_id": "kb.02", "name": "模型与表征", "subfolder": "模型与AI表征", "definition": "语言模型原理、特征表征、评测与可解释性。", "keywords": ["llm", "大模型", "transformer", "表征", "可解释", "注意力", "推理"] },
+    { "id": "kb.02.multimodal", "depth": 2, "parent_id": "kb.02", "name": "多模态交互", "subfolder": "交互媒介", "definition": "语音、图像、视频与自然语言新型交互界面。", "keywords": ["多模态", "语音", "图像生成", "视频", "界面", "gui", "vui"] },
+    { "id": "kb.02.knowledge", "depth": 2, "parent_id": "kb.02", "name": "搜索与知识", "subfolder": "信息与知识库", "definition": "信息论、向量检索、RAG 与个人知识库架构。", "keywords": ["知识库", "检索", "搜索", "rag", "向量", "索引", "信息论", "obsidian"] },
+    { "id": "kb.02.dataviz", "depth": 2, "parent_id": "kb.02", "name": "视觉编码", "subfolder": "数据可视化", "definition": "数据可视化语法、图表编码、色彩与图形传达。", "keywords": ["可视化", "图表", "d3", "视觉编码", "时间轴", "图形", "仪表盘"] },
+    { "id": "kb.02.narrative", "depth": 2, "parent_id": "kb.02", "name": "传播与符号", "subfolder": "媒介与叙事", "definition": "媒介演化、叙事结构、文化符号与公共传播。", "keywords": ["传播", "媒介", "叙事", "符号", "故事", "社区", "内容"] },
+
+    { "id": "kb.03.agents", "depth": 2, "parent_id": "kb.03", "name": "智能体", "subfolder": "AI工程", "definition": "Agent 工作流编排、工具调用、评测与人机协作。", "keywords": ["agent", "智能体", "mcp", "工作流", "工具调用", "编排", "自动化"] },
+    { "id": "kb.03.engineering", "depth": 2, "parent_id": "kb.03", "name": "软件与架构", "subfolder": "软件工程", "definition": "系统设计、前后端工程、性能、安全与开源工具。", "keywords": ["架构", "代码", "工程", "接口", "api", "部署", "性能", "安全", "python"] },
+    { "id": "kb.03.product", "depth": 2, "parent_id": "kb.03", "name": "产品与设计", "subfolder": "产品与设计", "definition": "产品定义、交互体验、服务蓝图与方法论沉淀。", "keywords": ["产品", "交互", "体验", "ux", "ui", "原型", "设计系统", "作品集"] },
+    { "id": "kb.03.business", "depth": 2, "parent_id": "kb.03", "name": "商业与增长", "subfolder": "商业思考", "definition": "商业模式、定价变现、增长飞轮与竞争壁垒。", "keywords": ["商业模式", "增长", "定价", "变现", "留存", "护城河", "战略"] },
+    { "id": "kb.03.hardware", "depth": 2, "parent_id": "kb.03", "name": "硬件与制造", "subfolder": "前沿硬件", "definition": "算力基础设施、芯片硬件、机器人与实体造物。", "keywords": ["硬件", "芯片", "算力", "机器人", "传感器", "制造", "终端"] },
+
+    { "id": "kb.04.macro", "depth": 2, "parent_id": "kb.04", "name": "宏观与周期", "subfolder": "宏观周期", "definition": "利率通胀、货币信用、产能库存与资源周期。", "keywords": ["宏观", "周期", "利率", "通胀", "货币", "美债", "流动性"] },
+    { "id": "kb.04.industry", "depth": 2, "parent_id": "kb.04", "name": "行业与公司", "subfolder": "行业与财报", "definition": "商业财报拆解、供需格局、估值与企业竞争力。", "keywords": ["财报", "估值", "毛利", "现金流", "公司", "行业", "供需"] },
+    { "id": "kb.04.finance", "depth": 2, "parent_id": "kb.04", "name": "金融与资本", "subfolder": "资本市场", "definition": "一级风投、二级市场机制、资产配置与支付体系。", "keywords": ["风投", "资产配置", "基金", "市场", "资本", "银行"] },
+    { "id": "kb.04.trading", "depth": 2, "parent_id": "kb.04", "name": "交易与赔率", "subfolder": "交易复盘", "definition": "赔率思维、仓位风控、价格行为与实盘复盘。", "keywords": ["赔率", "交易", "期权", "波动率", "风控", "止损", "仓位"] },
+    { "id": "kb.04.order", "depth": 2, "parent_id": "kb.04", "name": "种群与组织", "subfolder": "组织与秩序", "definition": "自组织协作、激励制度、加密协议与生态演化。", "keywords": ["组织", "治理", "协议", "区块链", "自组织", "共识", "生态"] },
+
+    { "id": "kb.05.history", "depth": 2, "parent_id": "kb.05", "name": "历史与制度", "subfolder": "历史与制度", "definition": "文明变迁、社会结构、技术迁徙与制度人类学。", "keywords": ["历史", "制度", "文明", "帝国", "农业", "社会", "人类学"] },
+    { "id": "kb.05.culture", "depth": 2, "parent_id": "kb.05", "name": "文明与艺术", "subfolder": "艺术与审美", "definition": "建筑空间、图像雕塑、文学影视与审美传统。", "keywords": ["艺术", "建筑", "雕塑", "博物馆", "电影", "文学", "美学"] },
+    { "id": "kb.05.philosophy", "depth": 2, "parent_id": "kb.05", "name": "哲学与漫思", "subfolder": "哲学与漫思", "definition": "认识论、存在思考、科学哲学与跨学科漫游。", "keywords": ["哲学", "本体", "存在", "思想实验", "自由意志", "漫思"] },
+    { "id": "kb.05.nature", "depth": 2, "parent_id": "kb.05", "name": "博物与生活", "subfolder": "生活与博物", "definition": "自然风物、徒步旅行、日常器物与生活记录。", "keywords": ["博物", "自然", "徒步", "旅行", "植物", "生活", "器物"] },
+    { "id": "kb.05.reading", "depth": 2, "parent_id": "kb.05", "name": "书影与随笔", "subfolder": "阅读随笔", "definition": "非功利好奇心阅读、人物传记与跨界随想。", "keywords": ["传记", "随笔", "书单", "漫谈", "杂记", "阅读"] }
+  ]
+}
