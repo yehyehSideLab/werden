@@ -1,25 +1,25 @@
 {
-  "name": "yehyeh",
-  "short_name": "yehyeh",
+  "name": "Alex",
+  "short_name": "Alex",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#1e3a5f",
   "icons": [
     {
-      "src": "favicon.png?v=1798466541",
+      "src": "favicon.png?v=1798470029",
       "sizes": "64x64",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "apple-touch-icon.png?v=1798466541",
+      "src": "apple-touch-icon.png?v=1798470029",
       "sizes": "180x180",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon.svg?v=1798466541",
+      "src": "icon.svg?v=1798470029",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"

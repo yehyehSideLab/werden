@@ -203,11 +203,9 @@ def build() -> None:
             path_to_id[frel] = fdid
             flomo_standalone_files.append((fp, frel, fdid))
 
-    for extra_rel in ("flomo/flomo_笔记.md", "flomo/当前思考的问题.md", "README.md", "PROMPTS.md", "AGENTS.md"):
+    for extra_rel in ("flomo/flomo_笔记.md", "flomo/当前思考的问题.md"):
         if (ROOT / extra_rel).exists():
             path_to_id[extra_rel] = make_doc_id(extra_rel)
-
-    has_demo_notes = False
 
     notes_overview = []
     docs_bodies = {}
@@ -220,8 +218,6 @@ def build() -> None:
         raw_txt = p.read_text(encoding="utf-8", errors="ignore")
         fm_raw, body = split_fm(raw_txt)
         meta = parse_fm(fm_raw)
-        if str(meta.get("demo", "")).lower() == "true":
-            has_demo_notes = True
         title = meta.get("title") or ""
         if not title:
             for ln in body.splitlines()[:10]:
@@ -314,35 +310,6 @@ def build() -> None:
             "html": q_html,
         }
         has_user_questions = True
-
-    # Built-in Setup Logic & Agent Prompts drawer (shown automatically while starter demo notes are present)
-    has_setup_guide = False
-    if has_demo_notes and (ROOT / "README.md").exists() and (ROOT / "PROMPTS.md").exists():
-        if (ROOT / "AGENTS.md").exists():
-            ag_raw = (ROOT / "AGENTS.md").read_text(encoding="utf-8", errors="ignore")
-            ag_clean = re.sub(r"^\s*#\s+[^\n]+\n", "", ag_raw, count=1)
-            ag_html, ag_toc = render_markdown(ag_clean, "AGENTS.md", path_to_id)
-            docs_bodies[make_doc_id("AGENTS.md")] = {
-                "title": "AGENTS.md · 数据转换契约与门禁规范",
-                "crumb": f"{owner_name} / AGENTS.md",
-                "github_url": kb_config.github_blob_url(cfg, "AGENTS.md", edit=False),
-                "chars": len(re.sub(r"\s+", "", ag_raw)),
-                "toc": ag_toc,
-                "html": ag_html,
-            }
-        readme_md = (ROOT / "README.md").read_text(encoding="utf-8", errors="ignore")
-        prompts_md = (ROOT / "PROMPTS.md").read_text(encoding="utf-8", errors="ignore")
-        combined_md = re.sub(r"^\s*#\s+[^\n]+\n", "", readme_md, count=1) + "\n\n---\n\n" + prompts_md
-        g_html, g_toc = render_markdown(combined_md, "README.md", path_to_id)
-        docs_bodies["kb-setup-guide"] = {
-            "title": "搭建逻辑与 Agent 数据接入 Prompts",
-            "crumb": f"{owner_name} / 开源搭建逻辑 & Agent 迁移指令（运行 --clean-demo 后自动隐藏）",
-            "github_url": kb_config.github_blob_url(cfg, "PROMPTS.md", edit=False),
-            "chars": len(re.sub(r"\s+", "", combined_md)),
-            "toc": g_toc,
-            "html": g_html,
-        }
-        has_setup_guide = True
 
     flomo_notes = []
     for fp, frel, fdid in flomo_standalone_files:
@@ -483,7 +450,6 @@ def build() -> None:
         "totalChars": total_chars,
         "depthCounts": depth_counts,
         "hasUserQuestions": has_user_questions,
-        "hasSetupGuide": has_setup_guide,
         "catalog": catalog,
         "notes": notes_overview,
         "flomo": flomo_memos,

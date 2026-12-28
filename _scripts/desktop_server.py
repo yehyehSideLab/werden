@@ -106,26 +106,44 @@ class KBDesktopHandler(http.server.SimpleHTTPRequestHandler):
                 with LOCAL_LOCK:
                     res = archive_note.append_flomo_memo(payload.get("content", ""), tag=payload.get("tag", "auto"))
                     rebuild_local()
-                return self.send_json(200, {"ok": True, "memo": res})
+                return self.send_json(200, {
+                    "ok": True,
+                    "memo": {"date": res["timestamp"], "tag": res["tag"], "chars": len(payload.get("content", ""))},
+                    "sync": "已写入本地仓库",
+                })
 
             if parsed.path == "/api/archive-path":
+                target_p = payload.get("localPath") or payload.get("path") or ""
+                force_fl = bool(payload.get("forceFlomo")) or (payload.get("dest") == "flomo")
                 with LOCAL_LOCK:
                     items = archive_note.archive_local_target(
-                        payload.get("path", ""),
-                        force_flomo=(payload.get("dest") == "flomo"),
+                        target_p,
+                        force_flomo=force_fl,
                         delete_source=bool(payload.get("deleteSource")),
                     )
                     rebuild_local()
-                return self.send_json(200, {"ok": True, "items": items})
+                return self.send_json(200, {
+                    "ok": True,
+                    "items": [{**it, "destDir": it["relPath"]} for it in items],
+                    "archived": items,
+                    "imagesUploaded": sum(it.get("images", 0) for it in items),
+                    "sync": "已归档至本地仓库",
+                })
 
             if parsed.path == "/api/archive-upload":
+                raw_files = payload.get("files", [])
+                norm_files = [{"name": f.get("name", "note.md"), "dataBase64": f.get("dataBase64") or f.get("base64") or ""} for f in raw_files]
+                force_fl = bool(payload.get("forceFlomo")) or (payload.get("dest") == "flomo")
                 with LOCAL_LOCK:
-                    items = archive_note.archive_uploaded_bundle(
-                        payload.get("files", []),
-                        force_flomo=(payload.get("dest") == "flomo"),
-                    )
+                    items = archive_note.archive_uploaded_bundle(norm_files, force_flomo=force_fl)
                     rebuild_local()
-                return self.send_json(200, {"ok": True, "items": items})
+                return self.send_json(200, {
+                    "ok": True,
+                    "items": [{**it, "destDir": it["relPath"]} for it in items],
+                    "archived": items,
+                    "imagesUploaded": sum(it.get("images", 0) for it in items),
+                    "sync": "已归档至本地仓库",
+                })
 
             return self.send_json(404, {"ok": False, "error": "Unknown API endpoint"})
         except Exception as exc:

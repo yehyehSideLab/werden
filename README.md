@@ -92,7 +92,7 @@ flowchart LR
 ├── _data/
 │   ├── catalog.json            # 双层分类词表（1~10 个一级主域 × 2~6 字二级标签）
 │   └── signals_snapshot.json.gz# （可选）外部阅读/书签采集流快照
-├── 01_行为与认知/ .. 05_人文漫游/ # 主域 Markdown 笔记与自动生成的 _index.md
+├── 01_思考与心智/ .. 05_生活与博物/ # 主域 Markdown 笔记与自动生成的 _index.md（内置 demo: true 模拟样本）
 ├── flomo/
 │   ├── flomo_笔记.md            # ## YYYY-MM-DD HH:MM 倒序闪念流
 │   ├── notes/                  # 归入随手记的独立短篇 .md

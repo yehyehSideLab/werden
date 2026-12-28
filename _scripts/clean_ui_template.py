@@ -555,7 +555,6 @@ CLEAN_HTML_SHELL = r"""<!DOCTYPE html>
         <span class="hdr-counts" id="hdr-counts"></span>
       </div>
       <div class="hdr-right">
-        <button class="btn-quiet hidden" id="hdr-setup-btn" onclick="openDoc('kb-setup-guide')" style="border-color:var(--blue-mid);color:var(--blue);font-weight:500;">搭建逻辑 &amp; Prompts →</button>
         <button class="btn-quiet desktop-flex" id="hdr-focus-btn" onclick="openDoc('atlas-inbox-questions')">当前关注 →</button>
         <button class="theme-btn mobile-flex" id="m-focus-btn" onclick="openDoc('atlas-inbox-questions')" title="当前关注">◎</button>
         <button class="btn-quiet hidden" id="btn-sync-cloud" onclick="triggerCloudSync()" title="同步 GitHub 与 Google Cloud 线上网页">↻ 云同步</button>
@@ -690,31 +689,38 @@ CLEAN_HTML_SHELL = r"""<!DOCTYPE html>
   <!-- Instant Hover Floating Card -->
   <div id="hover-pop" class="hover-pop hidden"></div>
 
-  <!-- Desktop Local Path & Upload Archiving Modal -->
+  <!-- Desktop Local Path & Browser Guided Sandbox Archiving Modal -->
   <div class="modal-mask hidden" id="archive-modal" onclick="if(event.target===this)closeArchiveModal()">
     <div class="modal-box">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h2 class="modal-title">归档文档入库</h2>
-        <button class="btn-quiet" onclick="closeArchiveModal()">✕</button>
-      </div>
-
-      <div id="arch-readonly-tip" class="md-alert hidden" style="margin:0;">
-        <div class="md-alert-title">未连上本机桌面归档服务 (127.0.0.1:8765)</div>
-        <div>若已在本机启动 <code>python3 _scripts/desktop_server.py</code>（或当前浏览器拦截了 HTTPS 对本机端口的请求），点击下方按钮直接切到本机桌面归档端：</div>
-        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;">
-          <a class="btn-primary" href="http://127.0.0.1:8765/?archive=1">打开本机桌面归档端 (127.0.0.1:8765) →</a>
-          <button class="btn-quiet" onclick="retryDesktopProbe()">重新连接检测</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h2 class="modal-title" id="arch-modal-heading">归档文档入库</h2>
+          <span class="pill pill-p hidden" id="arch-sandbox-badge">浏览器体验沙盒</span>
         </div>
+        <button class="btn-quiet" onclick="closeArchiveModal()">✕</button>
       </div>
 
       <div id="arch-desktop-form" style="display:flex;flex-direction:column;gap:14px;">
         <div class="seg" id="arch-tab-seg" style="align-self:flex-start;">
-          <button class="active" data-atab="path" onclick="setArchTab('path')">本地路径归档</button>
-          <button data-atab="upload" onclick="setArchTab('upload')">选择 / 拖拽上传</button>
-          <button data-atab="flomo" onclick="setArchTab('flomo')">写 Flomo 闪念</button>
+          <button class="active" data-atab="compose" id="arch-tab-btn-compose" onclick="setArchTab('compose')">引导试写</button>
+          <button data-atab="path" id="arch-tab-btn-path" onclick="setArchTab('path')">本地路径</button>
+          <button data-atab="upload" onclick="setArchTab('upload')">拖入 .md</button>
+          <button data-atab="flomo" onclick="setArchTab('flomo')">写闪念</button>
         </div>
 
-        <div id="arch-pane-path" class="form-field">
+        <div id="arch-pane-compose" class="form-field">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <label class="form-lbl" style="margin:0;">输入或一键填入模拟笔记（实时体验自动分类与 L0–L3 判定）</label>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="tag-pick" onclick="fillDemoPreset('practice')">填入示例：项目复盘 (L3)</button>
+            <button type="button" class="tag-pick" onclick="fillDemoPreset('thought')">填入示例：个人洞察 (L2)</button>
+            <button type="button" class="tag-pick" onclick="fillDemoPreset('reading')">填入示例：读书拆解 (L1)</button>
+          </div>
+          <textarea class="form-input" id="arch-compose-text" rows="7" style="height:auto;min-height:152px;padding:10px 12px;resize:vertical;line-height:1.6;font-family:inherit;" placeholder="# 输入笔记标题&#10;&#10;直接粘贴或写下几段思考，系统会自动识别归属主域、二级标签与内化层级并插入时间轴…"></textarea>
+        </div>
+
+        <div id="arch-pane-path" class="form-field hidden">
           <label class="form-lbl">本机 .md 文件或文件夹路径（自动解析同目录配图）</label>
           <div style="display:flex;gap:8px;">
             <input class="form-input" id="arch-local-path" type="text" placeholder="例如 ~/Downloads/笔记.md 或 ~/Desktop/导出目录" />
@@ -724,16 +730,19 @@ CLEAN_HTML_SHELL = r"""<!DOCTYPE html>
         </div>
 
         <div id="arch-pane-upload" class="form-field hidden">
-          <label class="form-lbl">选择或拖入 .md 文件（可同时多选引用的本地图片）</label>
+          <label class="form-lbl">选择或拖入你电脑上的 .md 文件（支持多选批量试导）</label>
           <label class="drop-zone" id="arch-dropzone">
             <input id="arch-file-input" type="file" multiple accept=".md,.markdown,.png,.jpg,.jpeg,.webp,.svg,.pdf" style="display:none;" onchange="updateUploadLabel()" />
-            <div id="arch-upload-lbl">点击选择或将 .md 与配图拖拽到此处</div>
+            <div id="arch-upload-lbl">点击选择或将 .md 文件拖拽到此处</div>
           </label>
         </div>
 
         <div id="arch-pane-flomo" class="form-field hidden">
-          <label class="form-lbl">直接写进 Flomo 挂历（支持 Markdown，按 ⌘+Enter 提交）</label>
-          <textarea class="form-input" id="arch-flomo-text" rows="5" style="height:auto;min-height:120px;padding:10px 12px;resize:vertical;line-height:1.6;font-family:inherit;" placeholder="写几句随想、日常观察或短复盘…"></textarea>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <label class="form-lbl" style="margin:0;">写进底部 Flomo 随手记轨（按 ⌘+Enter 提交）</label>
+            <button type="button" class="tag-pick" onclick="fillDemoPreset('flomo')">填入示例闪念</button>
+          </div>
+          <textarea class="form-input" id="arch-flomo-text" rows="5" style="height:auto;min-height:116px;padding:10px 12px;resize:vertical;line-height:1.6;font-family:inherit;" placeholder="写几句随想、日常观察或短复盘…"></textarea>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;">
             <span style="font-size:var(--fs-xs);color:var(--muted);">标签：</span>
             <div class="seg" id="arch-flomo-tag-seg">
@@ -748,17 +757,25 @@ CLEAN_HTML_SHELL = r"""<!DOCTYPE html>
         <div id="arch-dest-wrap" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
           <span class="form-lbl" style="margin:0;">归档去向</span>
           <div class="seg" id="arch-dest-seg">
-            <button type="button" class="active" data-adest="auto" onclick="setArchDest('auto')">机器归入 01–05 主库</button>
-            <button type="button" data-adest="flomo" onclick="setArchDest('flomo')">存入 Flomo 随手记</button>
+            <button type="button" class="active" data-adest="auto" onclick="setArchDest('auto')">自动归入主域</button>
+            <button type="button" data-adest="flomo" onclick="setArchDest('flomo')">存入随手记</button>
           </div>
         </div>
 
         <div class="md-alert" id="arch-rule-tip" style="margin:0;padding:10px 12px;font-size:var(--fs-sm);">
-          <div style="font-weight:600;color:var(--ink);margin-bottom:3px;" id="arch-rule-title">机器自动打标与云同步</div>
-          <div style="color:var(--body);line-height:1.5;" id="arch-rule-desc">系统依据知识库语料与结构特征，自动判定归属主域与子目录、体裁（<code>reading / practice / concept / thought / reference</code>）、内化度（<code>L0–L3</code>）与 25 词表标签，自动将配图转 WebP 上云并同步至 GitHub 与线上网页。</div>
+          <div style="font-weight:600;color:var(--ink);margin-bottom:3px;" id="arch-rule-title">自动打标与时间轴实时入轨</div>
+          <div style="color:var(--body);line-height:1.5;" id="arch-rule-desc">依据词表语义锚点与结构特征自动判定主域、体裁、内化度（<code>L0–L3</code>）与二级标签。</div>
         </div>
 
-        <div style="display:flex;flex-direction:column;gap:7px;font-size:var(--fs-sm);color:var(--body);">
+        <div id="arch-sandbox-tools" class="hidden" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:2px;font-size:var(--fs-xs);color:var(--muted);">
+          <span id="arch-sandbox-hint">仅保存在当前浏览器本地，不会上传服务器</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="tag-pick" id="btn-toggle-demo-data" onclick="toggleHideBuiltInDemo()">隐藏内置模拟数据</button>
+            <button type="button" class="tag-pick" id="btn-clear-sandbox" onclick="clearSandboxEntries()">重置试写记录</button>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:7px;font-size:var(--fs-sm);color:var(--body);" id="arch-del-outer">
           <label style="display:flex;align-items:center;gap:8px;cursor:pointer;" id="arch-del-wrap">
             <input type="checkbox" id="arch-chk-del" />
             <span>归档成功后删除原路径下的源 .md 文件（移动模式）</span>
@@ -768,8 +785,8 @@ CLEAN_HTML_SHELL = r"""<!DOCTYPE html>
         <div id="arch-status" style="font-size:var(--fs-sm);color:var(--blue-mid);min-height:18px;line-height:1.55;"></div>
 
         <div style="display:flex;justify-content:flex-end;gap:10px;">
-          <button class="btn-quiet" onclick="closeArchiveModal()">取消</button>
-          <button class="btn-primary" id="arch-submit-btn" onclick="submitArchive()">一键自动归档</button>
+          <button class="btn-quiet" onclick="closeArchiveModal()">关闭</button>
+          <button class="btn-primary" id="arch-submit-btn" onclick="submitArchive()">自动打标并归入时间轴</button>
         </div>
       </div>
     </div>
@@ -825,6 +842,19 @@ CLEAN_HTML_SHELL = r"""<!DOCTYPE html>
     const ITEMS = [];
     const ITEM_MAP = new Map();
     const MEMBERS = new Map();
+    const LANDMARK_IDS = new Set();
+
+    const BASE_NOTES = [...OV.notes];
+    const BASE_FLOMO_NOTES = [...(OV.flomoNotes || [])];
+    const BASE_FLOMO = [...OV.flomo];
+    const BASE_SIGNALS = [...OV.signals];
+
+    function loadSandboxList(key) {
+      try { return JSON.parse(localStorage.getItem(key) || '[]') || []; } catch (_) { return []; }
+    }
+    function saveSandboxList(key, arr) {
+      try { localStorage.setItem(key, JSON.stringify(arr)); } catch (_) {}
+    }
 
     function addMember(tid, id) {
       if (!MEMBERS.has(tid)) MEMBERS.set(tid, new Set());
@@ -844,66 +874,103 @@ CLEAN_HTML_SHELL = r"""<!DOCTYPE html>
       return new Date(y, m - 1, d, 12, 0, 0);
     }
 
-    OV.notes.forEach(n => {
-      n._dt = toDateObj(n.date);
-      n.kind = 'personal';
-      const it = { ...n, kind: 'personal' };
-      ITEMS.push(it);
-      ITEM_MAP.set(it.id, it);
-      const allT = new Set([n.rootTid]);
-      (n.tag_ids || []).forEach(tid => {
-        allT.add(tid);
-        const p = TAG_BY_ID.get(tid)?.parent_id;
-        if (p) allT.add(p);
+    let maxDateStr = '2026-12-28';
+    let maxY = 2026;
+    let maxM = 12;
+    let end1YMonthIdx = maxY * 12 + (maxM - 1);
+    let start1YMonthIdx = end1YMonthIdx - 11;
+    const minAllYear = 2024;
+
+    function rebuildRuntimeIndex(hideBuiltIn = false) {
+      ITEMS.length = 0;
+      ITEM_MAP.clear();
+      MEMBERS.clear();
+      LANDMARK_IDS.clear();
+
+      const sbNotes = loadSandboxList('kb-sandbox-notes-v1');
+      const sbFlomo = loadSandboxList('kb-sandbox-flomo-v1');
+
+      OV.notes = [...sbNotes, ...(hideBuiltIn ? [] : BASE_NOTES)];
+      OV.flomoNotes = hideBuiltIn ? [] : [...BASE_FLOMO_NOTES];
+      OV.flomo = [...sbFlomo, ...(hideBuiltIn ? [] : BASE_FLOMO)];
+      OV.signals = hideBuiltIn ? [] : [...BASE_SIGNALS];
+
+      OV.notes.forEach(n => {
+        n._dt = toDateObj(n.date);
+        n.kind = 'personal';
+        const it = { ...n, kind: 'personal' };
+        ITEMS.push(it);
+        ITEM_MAP.set(it.id, it);
+        const allT = new Set([n.rootTid]);
+        (n.tag_ids || []).forEach(tid => {
+          allT.add(tid);
+          const p = TAG_BY_ID.get(tid)?.parent_id;
+          if (p) allT.add(p);
+        });
+        it._tags = allT;
+        allT.forEach(tid => addMember(tid, it.id));
       });
-      it._tags = allT;
-      allT.forEach(tid => addMember(tid, it.id));
-    });
 
-    (OV.flomoNotes || []).forEach(fn => {
-      fn._dt = toDateObj(fn.date);
-      fn.kind = 'personal';
-      if (!ITEM_MAP.has(fn.id)) {
-        ITEM_MAP.set(fn.id, { ...fn, kind: 'personal', domain: 'Flomo 随手记', folder: 'flomo' });
-      }
-    });
-    OV.flomo.forEach(f => { f._dt = toDateObj(f.date); });
-
-    OV.signals.forEach(s => {
-      s._dt = toDateObj(s.date);
-      s.kind = 'signal';
-      const it = { ...s, kind: 'signal', depth: 'S0' };
-      ITEMS.push(it);
-      ITEM_MAP.set(it.id, it);
-      const allT = new Set([s.rootTid]);
-      (s.tag_ids || []).forEach(tid => {
-        allT.add(tid);
-        const p = TAG_BY_ID.get(tid)?.parent_id;
-        if (p) allT.add(p);
+      (OV.flomoNotes || []).forEach(fn => {
+        fn._dt = toDateObj(fn.date);
+        fn.kind = 'personal';
+        if (!ITEM_MAP.has(fn.id)) {
+          ITEM_MAP.set(fn.id, { ...fn, kind: 'personal', domain: 'Flomo 随手记', folder: 'flomo' });
+        }
       });
-      it._tags = allT;
-      allT.forEach(tid => addMember(tid, it.id));
-    });
+      OV.flomo.forEach(f => { f._dt = toDateObj(f.date); });
 
-    const LANDMARK_IDS = new Set(
+      OV.signals.forEach(s => {
+        s._dt = toDateObj(s.date);
+        s.kind = 'signal';
+        const it = { ...s, kind: 'signal', depth: 'S0' };
+        ITEMS.push(it);
+        ITEM_MAP.set(it.id, it);
+        const allT = new Set([s.rootTid]);
+        (s.tag_ids || []).forEach(tid => {
+          allT.add(tid);
+          const p = TAG_BY_ID.get(tid)?.parent_id;
+          if (p) allT.add(p);
+        });
+        it._tags = allT;
+        allT.forEach(tid => addMember(tid, it.id));
+      });
+
       [...OV.notes]
         .sort((a, b) => {
           const pa = (a.type === 'practice' ? 100 : 0) + (a.depth === 'L3' ? 40 : 0) + (a.activity || 0);
           const pb = (b.type === 'practice' ? 100 : 0) + (b.depth === 'L3' ? 40 : 0) + (b.activity || 0);
           return pb - pa;
         })
-        .slice(0, 11)
-        .map(n => n.id)
-    );
+        .slice(0, Math.max(2, Math.min(11, Math.ceil(OV.notes.length * 0.14))))
+        .forEach(n => LANDMARK_IDS.add(n.id));
 
-    let maxDateStr = '2026-12-14';
-    ITEMS.forEach(it => { if (it.date && it.date > maxDateStr) maxDateStr = it.date; });
-    OV.flomo.forEach(f => { if (f.date && f.date > maxDateStr) maxDateStr = f.date; });
-    const maxY = parseInt(maxDateStr.slice(0, 4), 10) || 2026;
-    const maxM = parseInt(maxDateStr.slice(5, 7), 10) || 12;
-    const end1YMonthIdx = maxY * 12 + (maxM - 1);
-    const start1YMonthIdx = end1YMonthIdx - 11;
-    const minAllYear = 2020;
+      const todayStr = new Date().toISOString().slice(0, 10);
+      maxDateStr = todayStr > '2026-12-20' ? todayStr : '2026-12-28';
+      ITEMS.forEach(it => { if (it.date && it.date > maxDateStr) maxDateStr = it.date; });
+      OV.flomo.forEach(f => { if (f.date && f.date > maxDateStr) maxDateStr = f.date; });
+      maxY = parseInt(maxDateStr.slice(0, 4), 10) || 2026;
+      maxM = parseInt(maxDateStr.slice(5, 7), 10) || 12;
+      end1YMonthIdx = maxY * 12 + (maxM - 1);
+      start1YMonthIdx = end1YMonthIdx - 11;
+
+      if (window.ATLAS_BODIES && window.ATLAS_BODIES.docs) {
+        sbNotes.forEach(sn => {
+          if (sn._bodyHtml) {
+            window.ATLAS_BODIES.docs[sn.id] = {
+              title: sn.title,
+              crumb: `${sn.domain} / 浏览器沙盒试写`,
+              github_url: '',
+              chars: sn.chars || 0,
+              toc: [],
+              html: sn._bodyHtml,
+            };
+          }
+        });
+      }
+    }
+
+    rebuildRuntimeIndex(localStorage.getItem('kb-hide-demo-v1') === '1');
 
     function getBaseTimeDomain() {
       if (state.timeRange === '1y') {
@@ -934,16 +1001,8 @@ CLEAN_HTML_SHELL = r"""<!DOCTYPE html>
       curDocId: null,
       full: false,
       desktopApi: false,
-      erzMode: false,
-      prevView: 'timeline',
-      erzTab: 'narrative',
-      erzNarrFilter: 'all',
-      erzNarrLayout: 'map',
-      erzNarrActiveId: 'mogao',
-      erzDaseinSort: 'time',
-      erzDaseinActiveId: 'kulagangri',
-      erzSelectedId: null,
-      archTab: localStorage.getItem('werden-arch-tab') || 'path',
+      hideBuiltInDemo: localStorage.getItem('kb-hide-demo-v1') === '1',
+      archTab: localStorage.getItem('werden-arch-tab') || 'compose',
       archDest: 'auto',
       flomoTag: 'auto',
       archTags: new Set(),
@@ -1151,8 +1210,10 @@ CLEAN_HTML_SHELL = r"""<!DOCTYPE html>
         document.getElementById('hdr-focus-btn').classList.add('hidden');
         document.getElementById('m-focus-btn').classList.add('hidden');
       }
-      const setupBtn = document.getElementById('hdr-setup-btn');
-      if (setupBtn) setupBtn.classList.toggle('hidden', !OV.hasSetupGuide);
+      const toggleDemoBtn = document.getElementById('btn-toggle-demo-data');
+      if (toggleDemoBtn) {
+        toggleDemoBtn.textContent = state.hideBuiltInDemo ? '恢复内置模拟数据' : '隐藏内置模拟数据';
+      }
     }
 
     /* ================= Adaptive D3 Calendar Gridlines & Density Bins ================= */
@@ -2197,24 +2258,170 @@ CLEAN_HTML_SHELL = r"""<!DOCTYPE html>
       return false;
     }
 
+    const DEMO_PRESETS = {
+      practice: `# 个人周度回顾自动化工作流实测复盘\n\n## 1. 背景与目标\n把散落在不同位置的阅读摘录、终端命令笔记与灵感汇总到同一套本地 Markdown 目录中，消除跨软件检索成本。\n\n## 2. 方案对比与取舍\n\n| 方案 | 维护成本 | 十年可读性 |\n|---|---|---|\n| 商业云端笔记 | 依赖厂商存续与导出格式 | 中 |\n| 本地纯文本 + 静态时间轴编译 | 零服务器运维，Git 原生备份 | 极高 |\n\n## 3. 实测结论\n连续运行四周后，每周整理耗时从 45 分钟降到 5 分钟以内，且所有历史版本可精确回溯。`,
+      thought: `# 为什么减少同时开启的项目数反而提升了交付速度\n\n## 核心观察\n过去总习惯同时推进三个支线想法，结果每次切换上下文都要重新加载半小时背景记忆。\n\n## 适用边界\n把在制品上限（WIP Limit）严格锁死在 1 个主线任务 + 1 个周末微实验后，单个项目的闭环周期缩短了一半以上。只有在等待外部反馈阻塞时才切换到备选任务。`,
+      reading: `# 《系统之美》存量、流量与调节回路拆解笔记\n\n## 章节要点梳理\n1. **存量是系统的记忆**：无论是认知积累还是信任口碑，变化都具有明显的滞后性，不能只盯住当天的瞬时流量波动。\n2. **识别增强回路与调节回路**：任何指数增长最终都会遇到物理或注意力上限的调节回路约束。`,
+      flomo: `今天试着把一篇旧笔记补上了「适用前提与反例」，原本模糊的经验立刻变成了下次能直接调用的判断标尺。`
+    };
+
+    function fillDemoPreset(kind) {
+      if (kind === 'flomo') {
+        const ta = document.getElementById('arch-flomo-text');
+        if (ta) { ta.value = DEMO_PRESETS.flomo; ta.focus(); }
+        return;
+      }
+      const ta = document.getElementById('arch-compose-text');
+      if (ta) { ta.value = DEMO_PRESETS[kind] || DEMO_PRESETS.practice; ta.focus(); }
+      document.getElementById('arch-status').textContent = '已填入模拟草稿，点击下方「自动打标并归入时间轴」即可体验实时分类入轨。';
+    }
+
+    function renderLiteMarkdown(md) {
+      const lines = String(md || '').replace(/\r\n/g, '\n').split('\n');
+      const out = [];
+      let inCode = false;
+      for (const rawLn of lines) {
+        if (rawLn.trim().startsWith('```')) {
+          inCode = !inCode;
+          out.push(inCode ? '<div class="code-wrap"><pre><code>' : '</code></pre></div>');
+          continue;
+        }
+        if (inCode) { out.push(esc(rawLn) + '\n'); continue; }
+        const ln = rawLn.trim();
+        if (!ln) continue;
+        if (ln.startsWith('### ')) out.push(`<h3>${esc(ln.slice(4))}</h3>`);
+        else if (ln.startsWith('## ')) out.push(`<h2>${esc(ln.slice(3))}</h2>`);
+        else if (ln.startsWith('# ')) continue;
+        else if (ln.startsWith('- ') || ln.startsWith('* ')) out.push(`<p>• ${esc(ln.slice(2))}</p>`);
+        else out.push(`<p>${esc(ln).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>')}</p>`);
+      }
+      return out.join('\n') || '<p>（空白笔记）</p>';
+    }
+
+    function classifyInBrowser(rawMd, filenameHint = '') {
+      let body = String(rawMd || '').trim();
+      let fmDate = '';
+      if (body.startsWith('---\n')) {
+        const idx = body.indexOf('\n---\n', 4);
+        if (idx > 0) {
+          const fm = body.slice(4, idx);
+          const mDt = fm.match(/^date:\s*["']?(\d{4}-\d{2}-\d{2})/m);
+          if (mDt) fmDate = mDt[1];
+          body = body.slice(idx + 5).trim();
+        }
+      }
+      let title = '';
+      for (const ln of body.split('\n').slice(0, 10)) {
+        if (ln.startsWith('# ')) { title = ln.slice(2).trim(); break; }
+      }
+      if (!title) title = (filenameHint || '').replace(/\.(md|markdown)$/i, '') || (body.split('\n')[0] || '随手试写笔记').replace(/^#+\s*/, '').slice(0, 36);
+
+      const low = `${title}\n${body}`.toLowerCase();
+      const leaves = TAGS.filter(t => t.depth === 2);
+      const scored = leaves.map(t => {
+        let sc = 0;
+        if (low.includes(t.name.toLowerCase())) sc += 4;
+        (t.keywords || []).forEach(kw => {
+          const k = String(kw).toLowerCase();
+          if (k && low.includes(k)) sc += title.toLowerCase().includes(k) ? 2.6 : 1.3;
+        });
+        return { sc, t };
+      }).sort((a, b) => b.sc - a.sc);
+
+      const chosen = (scored[0] && scored[0].sc > 0)
+        ? scored.filter((x, i) => i === 0 || (i < 2 && x.sc >= scored[0].sc * 0.6)).map(x => x.t)
+        : [leaves[0]];
+
+      const primary = chosen[0];
+      const root = TAG_BY_ID.get(primary.parent_id) || ROOTS[0];
+      const chars = body.replace(/\s+/g, '').length;
+      const headings = (body.match(/^#{1,3}\s+/gm) || []).length;
+      const hasStruct = body.includes('|---') || body.includes('```');
+
+      let type = 'concept';
+      if (/读书|拆解|章节|《/.test(low)) type = 'reading';
+      else if (/复盘|实测|实验|项目|工作流/.test(low)) type = 'practice';
+      else if (chars < 360 && headings <= 1) type = 'thought';
+
+      let depth = 'L1';
+      if (type === 'practice' && (chars >= 260 || hasStruct)) depth = 'L3';
+      else if (chars >= 240 && (headings >= 2 || hasStruct || /边界|取舍|对比|为什么/.test(low))) depth = 'L2';
+      else if (chars < 110) depth = 'L0';
+
+      const dateStr = fmDate || maxDateStr || new Date().toISOString().slice(0, 10);
+      return {
+        id: 'sb-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        title,
+        folder: root.folder || `01_${root.name}`,
+        domain: root.name,
+        rootTid: root.id,
+        sub: primary.subfolder || primary.name,
+        path: `sandbox/${title}.md`,
+        github_url: '',
+        type,
+        depth,
+        tags: chosen.map(c => c.name),
+        tag_ids: chosen.map(c => c.id),
+        date: dateStr,
+        dateEst: false,
+        chars,
+        imgs: 0,
+        mermaids: 0,
+        activity: depth === 'L3' ? 8 : (depth === 'L2' ? 5 : 3),
+        excerpt: body.replace(/[#*`|>-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 96),
+        _bodyHtml: renderLiteMarkdown(body),
+      };
+    }
+
+    function refreshAllViewsAfterMutation() {
+      rebuildRuntimeIndex(state.hideBuiltInDemo);
+      renderHeaderMeta();
+      if (state.view === 'library') renderLibrary();
+      else renderTimelineView();
+    }
+
+    function toggleHideBuiltInDemo() {
+      state.hideBuiltInDemo = !state.hideBuiltInDemo;
+      localStorage.setItem('kb-hide-demo-v1', state.hideBuiltInDemo ? '1' : '0');
+      refreshAllViewsAfterMutation();
+      document.getElementById('arch-status').textContent = state.hideBuiltInDemo
+        ? '已隐藏内置模拟数据，当前时间轴仅展示你在浏览器沙盒中试写或拖入的记录。'
+        : '已恢复内置模拟数据。';
+    }
+
+    function clearSandboxEntries() {
+      localStorage.removeItem('kb-sandbox-notes-v1');
+      localStorage.removeItem('kb-sandbox-flomo-v1');
+      state.hideBuiltInDemo = false;
+      localStorage.setItem('kb-hide-demo-v1', '0');
+      refreshAllViewsAfterMutation();
+      document.getElementById('arch-status').textContent = '已清空浏览器试写记录并恢复默认模拟样本。';
+    }
+
     async function openArchiveModal(preferredTab) {
       document.getElementById('archive-modal').classList.remove('hidden');
       document.getElementById('arch-status').textContent = '';
-      setArchTab(preferredTab || state.archTab || 'path');
       if (!state.desktopApi) {
         await probeDesktopApi();
       }
-      document.getElementById('arch-readonly-tip').classList.toggle('hidden', state.desktopApi);
-      document.getElementById('arch-desktop-form').classList.toggle('hidden', !state.desktopApi);
-      if (state.desktopApi && state.archTab === 'flomo') {
+      const pathBtn = document.getElementById('arch-tab-btn-path');
+      const sbBadge = document.getElementById('arch-sandbox-badge');
+      const sbTools = document.getElementById('arch-sandbox-tools');
+      const delOuter = document.getElementById('arch-del-outer');
+      if (pathBtn) pathBtn.classList.toggle('hidden', !state.desktopApi);
+      if (sbBadge) sbBadge.classList.toggle('hidden', state.desktopApi);
+      if (sbTools) sbTools.classList.toggle('hidden', state.desktopApi);
+      if (delOuter) delOuter.classList.toggle('hidden', !state.desktopApi || state.archTab !== 'path');
+
+      let nextTab = preferredTab || state.archTab || 'compose';
+      if (!state.desktopApi && nextTab === 'path') nextTab = 'compose';
+      setArchTab(nextTab);
+      if (nextTab === 'compose' && !document.getElementById('arch-compose-text').value.trim()) {
+        fillDemoPreset('practice');
+      }
+      if (nextTab === 'flomo') {
         setTimeout(() => document.getElementById('arch-flomo-text')?.focus(), 40);
       }
-    }
-
-    async function retryDesktopProbe() {
-      const ok = await probeDesktopApi();
-      document.getElementById('arch-readonly-tip').classList.toggle('hidden', ok);
-      document.getElementById('arch-desktop-form').classList.toggle('hidden', !ok);
     }
 
     function closeArchiveModal() {
@@ -2225,30 +2432,34 @@ CLEAN_HTML_SHELL = r"""<!DOCTYPE html>
       const tEl = document.getElementById('arch-rule-title');
       const dEl = document.getElementById('arch-rule-desc');
       const btn = document.getElementById('arch-submit-btn');
+      const modeNote = state.desktopApi ? '并写入本地 Git 仓库。' : '并实时插入当前浏览器时间轴（克隆到本地运行 desktop_server.py 即可持久落盘）。';
       if (state.archTab === 'flomo') {
-        tEl.textContent = '直写 Flomo 挂历流与云同步';
-        dEl.innerHTML = '按时间倒序置顶写入 <code>flomo/flomo_笔记.md</code>（自动补齐时间戳与标签），同步更新首页底部 <code>Flomo 随手记</code> 时间轨、GitHub 与线上网页。';
-        btn.textContent = '写入 Flomo';
+        tEl.textContent = '随手记时间流实时入轨';
+        dEl.innerHTML = '自动补齐时间戳与标签，更新首页最底轨 <code>Flomo 随手记</code> ' + modeNote;
+        btn.textContent = '写入随手记';
       } else if (state.archDest === 'flomo') {
-        tEl.textContent = '归入 Flomo 独立随手记';
-        dEl.innerHTML = '将短篇 <code>.md</code> 直接存入 <code>flomo/notes/</code>（不进入 01–05 主域目录），自动处理文中本地配图并同步至 GitHub 与线上网页。';
-        btn.textContent = '存入 Flomo';
+        tEl.textContent = '归入独立随手记';
+        dEl.innerHTML = '作为短篇独立记录存入随手记分类 ' + modeNote;
+        btn.textContent = '存入随手记';
       } else {
-        tEl.textContent = '机器自动打标与云同步';
-        dEl.innerHTML = '系统依据知识库语料与结构特征，自动判定归属主域与子目录、体裁（<code>reading / practice / concept / thought / reference</code>）、内化度（<code>L0–L3</code>）与 25 词表标签，自动将配图转 WebP 上云并同步至 GitHub 与线上网页。';
-        btn.textContent = '一键自动归档';
+        tEl.textContent = '自动打标与 L0–L3 层级判定';
+        dEl.innerHTML = '依据词表关键词与文本结构特征，自动判定归属主域、体裁（<code>reading / practice / concept / thought</code>）、内化度（<code>L0–L3</code>）与二级标签，' + modeNote;
+        btn.textContent = '自动打标并归入时间轴';
       }
     }
 
     function setArchTab(tab) {
+      if (!state.desktopApi && tab === 'path') tab = 'compose';
       state.archTab = tab;
       localStorage.setItem('werden-arch-tab', tab);
       document.querySelectorAll('#arch-tab-seg button').forEach(b => b.classList.toggle('active', b.dataset.atab === tab));
+      document.getElementById('arch-pane-compose').classList.toggle('hidden', tab !== 'compose');
       document.getElementById('arch-pane-path').classList.toggle('hidden', tab !== 'path');
       document.getElementById('arch-pane-upload').classList.toggle('hidden', tab !== 'upload');
       document.getElementById('arch-pane-flomo').classList.toggle('hidden', tab !== 'flomo');
       document.getElementById('arch-dest-wrap').classList.toggle('hidden', tab === 'flomo');
-      document.getElementById('arch-del-wrap').classList.toggle('hidden', tab !== 'path');
+      const delOuter = document.getElementById('arch-del-outer');
+      if (delOuter) delOuter.classList.toggle('hidden', !state.desktopApi || tab !== 'path');
       updateArchRuleCopy();
       if (tab === 'flomo') {
         setTimeout(() => document.getElementById('arch-flomo-text')?.focus(), 30);
@@ -2291,7 +2502,7 @@ CLEAN_HTML_SHELL = r"""<!DOCTYPE html>
       else state.droppedFiles = null;
       const lbl = document.getElementById('arch-upload-lbl');
       if (!files || !files.length) {
-        lbl.textContent = '点击选择或将 .md 与配图拖拽到此处';
+        lbl.textContent = '点击选择或将 .md 文件拖拽到此处';
       } else {
         lbl.textContent = `已选 ${files.length} 个文件：` + Array.from(files).map(f => f.name).slice(0, 3).join(', ');
       }
@@ -2309,9 +2520,79 @@ CLEAN_HTML_SHELL = r"""<!DOCTYPE html>
       });
     }
 
+    function textToBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin);
+    }
+
     async function submitArchive() {
       const btn = document.getElementById('arch-submit-btn');
       const st = document.getElementById('arch-status');
+
+      // Pure Browser Guided Sandbox Path (works live on GitHub Pages with zero backend!)
+      if (!state.desktopApi) {
+        btn.disabled = true;
+        try {
+          if (state.archTab === 'flomo') {
+            const content = document.getElementById('arch-flomo-text').value.trim();
+            if (!content) { st.textContent = '请先输入一条随手记内容'; btn.disabled = false; return; }
+            const chosenTag = state.flomoTag === 'auto'
+              ? (/复盘|判断|项目|实验/.test(content) ? '思考复盘' : (/书|文章|阅读/.test(content) ? '阅读摘录' : '日常记录'))
+              : state.flomoTag;
+            const dt = maxDateStr || new Date().toISOString().slice(0, 10);
+            const sbFlomo = loadSandboxList('kb-sandbox-flomo-v1');
+            sbFlomo.unshift({
+              id: 'sb-flomo-' + Date.now().toString(36),
+              date: dt,
+              tag: chosenTag,
+              chars: content.replace(/\s+/g, '').length,
+              excerpt: content.slice(0, 100),
+              fullText: `#${chosenTag} ${content}`,
+            });
+            saveSandboxList('kb-sandbox-flomo-v1', sbFlomo);
+            document.getElementById('arch-flomo-text').value = '';
+            refreshAllViewsAfterMutation();
+            st.textContent = `已实时归入底部 Flomo 随手记轨（${dt} · #${chosenTag}）`;
+            btn.disabled = false;
+            return;
+          }
+
+          const newEntries = [];
+          if (state.archTab === 'compose') {
+            const md = document.getElementById('arch-compose-text').value.trim();
+            if (!md) { st.textContent = '请先输入或点选上方示例笔记'; btn.disabled = false; return; }
+            newEntries.push(classifyInBrowser(md, 'trial_note.md'));
+          } else if (state.archTab === 'upload') {
+            const rawFiles = Array.from(state.droppedFiles || document.getElementById('arch-file-input').files || [])
+              .filter(f => /\.(md|markdown|txt)$/i.test(f.name));
+            if (!rawFiles.length) { st.textContent = '请选择或拖入至少一个 .md 文件'; btn.disabled = false; return; }
+            for (const f of rawFiles) {
+              const txt = await f.text();
+              newEntries.push(classifyInBrowser(txt, f.name));
+            }
+          }
+
+          const sbNotes = loadSandboxList('kb-sandbox-notes-v1');
+          saveSandboxList('kb-sandbox-notes-v1', [...newEntries, ...sbNotes]);
+          refreshAllViewsAfterMutation();
+          const first = newEntries[0];
+          st.textContent = `自动打标完成：归入「${first.domain}」→ ${first.depth} · ${first.type} · ${first.tags.map(t => '#' + t).join(' ')}（已在时间轴生成新刻度柱）`;
+          btn.disabled = false;
+          setTimeout(() => {
+            closeArchiveModal();
+            openItem(first.id, [first.id]);
+          }, 680);
+          return;
+        } catch (err) {
+          st.textContent = '解析失败：' + err.message;
+          btn.disabled = false;
+          return;
+        }
+      }
+
+      // Local Desktop Server Path (writes directly to disk & Git)
       const common = {
         deleteSource: document.getElementById('arch-chk-del').checked,
         forceFlomo: state.archDest === 'flomo',
@@ -2319,8 +2600,8 @@ CLEAN_HTML_SHELL = r"""<!DOCTYPE html>
 
       btn.disabled = true;
       st.textContent = state.archTab === 'flomo'
-        ? '正在写入本地 Flomo（云端将转为后台异步同步）…'
-        : '正在机器打标并写入本地（云端将转为后台异步同步）…';
+        ? '正在写入本地随手记…'
+        : '正在自动打标并写入本地仓库…';
       try {
         let res;
         if (state.archTab === 'flomo') {
@@ -2329,6 +2610,14 @@ CLEAN_HTML_SHELL = r"""<!DOCTYPE html>
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ content, tag: state.flomoTag }),
+          });
+        } else if (state.archTab === 'compose') {
+          const md = document.getElementById('arch-compose-text').value.trim();
+          const titleLine = (md.split('\n').find(l => l.startsWith('# ')) || '笔记').replace(/^#+\s*/, '').trim().slice(0, 32) || 'note';
+          res = await fetch(`${API_BASE}/api/archive-upload`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...common, files: [{ name: `${titleLine}.md`, base64: textToBase64Utf8(md) }] }),
           });
         } else if (state.archTab === 'path') {
           const lp = document.getElementById('arch-local-path').value.trim();
@@ -2357,14 +2646,12 @@ CLEAN_HTML_SHELL = r"""<!DOCTYPE html>
         }
         if (state.archTab === 'flomo' && data.memo) {
           document.getElementById('arch-flomo-text').value = '';
-          st.textContent = `已写入 Flomo（${data.memo.date} · #${data.memo.tag} · ${data.memo.chars} 字） · ${data.sync}`;
+          st.textContent = `已写入随手记（${data.memo.date} · #${data.memo.tag}）`;
         } else {
           const first = (data.items && data.items[0]) || null;
           const tagPart = first && first.tags && first.tags.length ? ' · ' + first.tags.map(t => '#' + t).join(' ') : '';
-          const badge = first
-            ? ` → ${first.destDir} · ${first.depth} · ${first.type}${tagPart}`
-            : '';
-          st.textContent = `已归档 ${data.archived.length} 篇（图片 ${data.imagesUploaded} 张）${badge} · ${data.sync}`;
+          const badge = first ? ` → ${first.destDir} · ${first.depth} · ${first.type}${tagPart}` : '';
+          st.textContent = `已归档 ${(data.archived || []).length} 篇${badge}`;
         }
         updateSyncBtnState(data.syncStatus);
         setTimeout(() => location.replace(location.pathname), 320);
@@ -2375,8 +2662,24 @@ CLEAN_HTML_SHELL = r"""<!DOCTYPE html>
     }
 
     /* ================= FULL MARKDOWN & SIGNAL READER DRAWER ================= */
+    function attachSandboxDocs(bodies) {
+      if (!bodies || !bodies.docs) return;
+      loadSandboxList('kb-sandbox-notes-v1').forEach(sn => {
+        if (sn && sn.id && sn._bodyHtml && !bodies.docs[sn.id]) {
+          bodies.docs[sn.id] = {
+            title: sn.title,
+            crumb: `${sn.domain} / 浏览器沙盒试写`,
+            github_url: '',
+            chars: sn.chars || 0,
+            toc: [],
+            html: sn._bodyHtml,
+          };
+        }
+      });
+    }
+
     function withBodies(fn) {
-      if (window.ATLAS_BODIES) return fn(window.ATLAS_BODIES);
+      if (window.ATLAS_BODIES) { attachSandboxDocs(window.ATLAS_BODIES); return fn(window.ATLAS_BODIES); }
       let tries = 0;
       const timer = setInterval(() => {
         if (window.ATLAS_BODIES || ++tries > 60) {
@@ -2385,6 +2688,7 @@ CLEAN_HTML_SHELL = r"""<!DOCTYPE html>
             console.error('ATLAS_BODIES failed to load within timeout');
             return;
           }
+          attachSandboxDocs(window.ATLAS_BODIES);
           fn(window.ATLAS_BODIES);
         }
       }, 60);

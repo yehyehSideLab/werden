@@ -1,84 +1,84 @@
 {
-  "ownerName": "yehyeh",
-  "updatedAt": "2026-12-28 22:02",
+  "ownerName": "Alex",
+  "updatedAt": "2026-12-28 23:00",
   "totals": {
-    "personal": 6,
-    "signals": 0,
-    "flomo": 6
+    "personal": 30,
+    "signals": 100,
+    "flomo": 30
   },
   "depthCounts": {
-    "L3": 2,
-    "L2": 3,
-    "L1": 1,
-    "L0": 0
+    "L3": 7,
+    "L2": 12,
+    "L1": 8,
+    "L0": 3
   },
   "domains": [
     {
       "id": "kb.01",
-      "name": "行为与认知",
-      "personal": 1,
-      "l2_l3": 1,
-      "signals": 0
+      "name": "思考与心智",
+      "personal": 6,
+      "l2_l3": 4,
+      "signals": 20
     },
     {
       "id": "kb.02",
-      "name": "信息与媒介",
-      "personal": 1,
-      "l2_l3": 1,
-      "signals": 0
+      "name": "阅读与媒介",
+      "personal": 6,
+      "l2_l3": 4,
+      "signals": 20
     },
     {
       "id": "kb.03",
-      "name": "产品与技术",
-      "personal": 2,
-      "l2_l3": 2,
-      "signals": 0
+      "name": "创造与工程",
+      "personal": 6,
+      "l2_l3": 4,
+      "signals": 20
     },
     {
       "id": "kb.04",
-      "name": "投资与经济",
-      "personal": 1,
-      "l2_l3": 1,
-      "signals": 0
+      "name": "商业与决策",
+      "personal": 6,
+      "l2_l3": 3,
+      "signals": 20
     },
     {
       "id": "kb.05",
-      "name": "人文漫游",
-      "personal": 1,
-      "l2_l3": 0,
-      "signals": 0
+      "name": "生活与博物",
+      "personal": 6,
+      "l2_l3": 4,
+      "signals": 20
     }
   ],
   "recentNotes": [
     {
-      "title": "个人知识系统的本地优先与零运维架构实践",
+      "title": "模拟导览：如何用这条时间轴安放并生长你的个人思考",
       "depth": "L3",
-      "domain": "产品与技术",
-      "date": "2026-12-10"
+      "domain": "阅读与媒介",
+      "date": "2026-12-20"
     },
     {
-      "title": "时间轴优先的知识库视觉编码：为什么文件夹树掩盖了认知演化",
+      "title": "用 AI Agent 接管存量笔记清洗：数据契约优于硬编码导入器",
       "depth": "L3",
-      "domain": "信息与媒介",
-      "date": "2026-11-12"
+      "domain": "创造与工程",
+      "date": "2026-12-05"
     },
     {
-      "title": "赔率思维与不对称决策：区分胜率执念与期望收益",
-      "depth": "L2",
-      "domain": "投资与经济",
-      "date": "2026-08-22"
+      "title": "年度个人精力与资源配置复盘：杠铃策略在工作与探索中的应用",
+      "depth": "L3",
+      "domain": "商业与决策",
+      "date": "2026-11-15"
     },
     {
-      "title": "智能体工作流评测基准：为什么端到端校验优于单步主观打分",
+      "title": "秋日山脊线 22 公里单日徒步与背包减重复盘",
       "depth": "L2",
-      "domain": "产品与技术",
-      "date": "2026-05-06"
+      "domain": "生活与博物",
+      "date": "2026-10-26"
     },
     {
-      "title": "习惯回路与行为摩擦设计：让正确动作发生在最小阻力路径上",
-      "depth": "L2",
-      "domain": "行为与认知",
-      "date": "2026-03-18"
+      "title": "从摘录 L0 到实战 L3：防止「收藏即学会」的四级内化标尺",
+      "depth": "L3",
+      "domain": "思考与心智",
+      "date": "2026-10-08"
     }
   ]
 }

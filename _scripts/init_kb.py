@@ -60,14 +60,34 @@ def main() -> None:
 
     cat = kb_config.load_catalog()
     removed_demos = 0
+    if args.clean_demo:
+        # Remove any root folders containing only demo notes (including renamed starter folders)
+        for p in sorted(ROOT.glob("[0-9][0-9]_*")):
+            if not p.is_dir():
+                continue
+            for md in list(p.rglob("*.md")):
+                if md.name == "_index.md" or is_demo_markdown(md):
+                    if md.name != "_index.md":
+                        removed_demos += 1
+                    md.unlink()
+            for sub in sorted(p.rglob("*"), reverse=True):
+                if sub.is_dir() and not any(sub.iterdir()):
+                    sub.rmdir()
+            if not any(p.iterdir()):
+                p.rmdir()
+        snap = kb_config.SIGNALS_SNAPSHOT_PATH
+        if snap.exists():
+            try:
+                import gzip
+                sz = json.loads(gzip.decompress(snap.read_bytes()).decode("utf-8"))
+                if sz.get("demo") is True:
+                    snap.unlink()
+            except Exception:
+                pass
+
     for folder, _, _ in kb_config.get_domain_folders(cat):
         fdir = ROOT / folder
         fdir.mkdir(parents=True, exist_ok=True)
-        if args.clean_demo:
-            for md in list(fdir.rglob("*.md")):
-                if md.name != "_index.md" and is_demo_markdown(md):
-                    md.unlink()
-                    removed_demos += 1
 
     flomo_dir = ROOT / "flomo/notes"
     flomo_dir.mkdir(parents=True, exist_ok=True)
