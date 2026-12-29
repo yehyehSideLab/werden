@@ -1,34 +1,38 @@
-# 独属于个人的认知时间轴笔记本（Personal Knowledge Timeline）
+# Personal Cognitive Timeline — Plain Markdown, Zero Database, Agent-Native
 
-它不是一个对外包装的产品或品牌，而是**独属于你个人的思考留存与认知生长切片**——左上角的位置留给你自己的个人署名（支持在页面左上角直接点击自定义，或写入 `kb.config.json`）。底层没有任何数据库或黑盒服务，全部是**你本地拥有的纯文本 Markdown 与 JSON**，通过一次静态编译将分散各处的记录汇聚成一条可无级缩放、可下钻审视的 **1:1 像素级 D3 时间轴**。
+**English** | [简体中文](README.zh-CN.md) | **[Live Interactive Demo →](https://yehyehsidelab.github.io/werden/)**
+
+Not another SaaS note app or commercial brand—the top-left signature belongs exclusively to **your own name** (double-click `Alex` in the demo to customize it inline, or set `ownerName` in `kb.config.json`). Underneath, there is **no proprietary database and no cloud lock-in**: 100% of your notes, quick memos, and reading signals live as **local UTF-8 Markdown and JSON**, compiled in one second into a zoomable **1:1 pixel D3 cognitive timeline**.
 
 ---
 
-## 一、底层搭建逻辑：异构数据如何转化为同一条时间轴？
+## Why a Timeline Instead of Folders or Backlink Graphs?
 
-无论你原先用 Obsidian、Notion、语雀、Flomo、微信读书还是 Readwise，迁移进来的本质都是**把原始素材归一化为 4 种纯文本数据形态**，再映射为时间轴上不同的视觉编码通道：
+Folder trees hide *when* you thought about something. Backlink hairballs look impressive at 500 nodes and become unreadable at 1,000. Neither answers the question that actually matters in a personal review:
+
+> **"Over the past two years, where did I merely consume 200 articles (`Signals`), and where did I actually synthesize field-tested judgment (`L2 / L3`) of my own?"**
 
 ```mermaid
 flowchart LR
-  subgraph S["原始异构输入"]
-    S1["长文笔记 (Obsidian / Notion / 语雀)"]
-    S2["碎片闪念 (Flomo HTML包 / 微信读书短评)"]
-    S3["近期核心追问 (手写问题单)"]
-    S4["外部阅读收藏 (Readwise / 书签 / RSS)"]
+  subgraph S["Heterogeneous Raw Inputs"]
+    S1["Long-form Vaults<br/>(Obsidian / Notion / Markdown)"]
+    S2["Fleeting Thoughts<br/>(Apple Notes / Flomo / Kindle)"]
+    S3["Active Research Questions<br/>(Hand-curated open problems)"]
+    S4["Passive Reading Intake<br/>(Readwise / Bookmarks / RSS)"]
   end
 
-  subgraph M["仓库内 4 类纯文本事实源"]
-    M1["① 01..05 主域 .md<br/>(YAML: type + depth L0-L3 + tags)"]
-    M2["② flomo/flomo_笔记.md<br/>(## YYYY-MM-DD HH:MM 倒序流)"]
+  subgraph M["4 Plain-Text Sources in Git"]
+    M1["① 01..05 Domain .md<br/>(YAML: type + depth L0-L3 + tags)"]
+    M2["② flomo/flomo_笔记.md<br/>(## YYYY-MM-DD HH:MM stream)"]
     M3["③ flomo/当前思考的问题.md"]
-    M4["④ _data/signals_snapshot.json.gz<br/>(可选：外部采集快照)"]
+    M4["④ _data/signals_snapshot.json.gz<br/>(Optional passive intake snapshot)"]
   end
 
-  subgraph V["前端视觉映射 (build_site.py 编译)"]
-    V1["各主域轨道【上半轨】实心柱<br/>柱高 = L0~L3 内化度 · 圆点 = Top 5% 代表作"]
-    V2["最底轨【Flomo 随手记】彩色连续刻度"]
-    V3["顶栏右上角【当前关注 →】滑出抽屉"]
-    V4["各主域轨道【下半轨】细密采集刻度<br/>一眼对比『看了多少 vs 真正写出了多少』"]
+  subgraph V["Visual Encoding (build_site.py)"]
+    V1["Upper Track Solid Bars<br/>Height = L0→L3 Depth · Dot ● = Top 5% Landmarks"]
+    V2["Bottom Track Colored Stream<br/>Continuous Quick Memos timeline"]
+    V3["Top-Right [Focus →] Drawer"]
+    V4["Lower Track Fine Ticks |<br/>Instant 'Consumed vs. Synthesized' contrast"]
   end
 
   S1 --> M1 --> V1
@@ -37,72 +41,76 @@ flowchart LR
   S4 --> M4 --> V4
 ```
 
-### 关键转化与技术设计细节
+### Core Design Choices
 
-1. **内化度分层（`L0 → L3`）替代扁平收藏夹**：
-   - `L0`（原始摘录）→ `L1`（结构化拆解他人框架）→ `L2`（写下自己的判断边界与跨界连接）→ `L3`（经过真实项目/实盘/实证检验的原创产出）。
-   - 时间轴顶栏一键切到 **`L2+L3`** 或 **`L3`**，立刻滤除浅层摘录噪音，只看自己真正立得住的判断。
-2. **客观活跃度自动计算（免手动打分）**：
-   - `build_site.py` 在编译时自动统计每篇 `.md` 的 **Git 历史修订次数 + 库内双向引用链接数 + 篇幅与图表密度 + 内化层级**，自动标出 Top 5% 核心代表作。
-3. **文图分离与自动 WebP 压缩（`upload_assets.py`）**：
-   - 流程图与对比表优先使用原生 Markdown 表格与 `mermaid` 代码块（全文可检索、深浅色自适应）；
-   - 必须保留的实拍图/截图自动缩放压缩为 `site/assets/<sha16>.webp`（默认零云配置；重度图片库可在 `kb.config.json` 切换为 GCS 云桶直读）。
-4. **冷启动 + TF-IDF 质心自动归档（`auto_classify.py`）**：
-   - 空库冷启动阶段依托 `_data/catalog.json` 中的标签定义与 `keywords` 自动分类；语料积累后自动计算全库 TF-IDF 质心向量，日常新写一篇 `.md` 拖进归档框即可免手动打标入库。
+1. **Synthesis Depth (`L0 → L3`) Over Flat Folders**:
+   - `L0` (*Raw Clip*) → `L1` (*Structured Summary of someone else's framework*) → `L2` (*Personal Thesis with explicit boundary conditions & counter-examples*) → `L3` (*Field-Tested Practice: shipped code, benchmarks, or real-world postmortems*).
+   - Flip the top filter to **`L2+L3`** or **`L3`** to strip away shallow highlights and inspect durable thinking.
+2. **Objective Activity Score (Zero Manual Rating)**:
+   - At build time, `build_site.py` scores every `.md` file from **Git revision history + bidirectional internal links + synthesis depth + diagram/table density**, automatically marking the **Top 5% landmark essays (`●`)**.
+3. **Try It Live in Browser (`+ Archive` Sandbox)**:
+   - Open the **[Live Demo](https://yehyehsidelab.github.io/werden/)** and click **`+ Archive`**: test 1-click presets or drag-and-drop any `.md` file from your laptop. The client-side classifier infers its domain, tags, and `L0–L3` depth and plots a new bar onto the D3 timeline immediately (zero server upload).
+4. **Cold-Start + Hybrid TF-IDF Auto-Classifier (`auto_classify.py`)**:
+   - Works on Day 0 (0 notes) via bilingual lexicon anchors in `_data/catalog.json`, then automatically builds per-tag TF-IDF cosine centroids as your Markdown corpus grows.
+5. **Plain-Text Diagrams & Automatic WebP Compression (`upload_assets.py`)**:
+   - Native GFM tables and `mermaid` blocks render with automatic dark/light theme adaptation; local raster images compress cleanly into `site/assets/<sha16>.webp`.
 
 ---
 
-## 二、最简接入方式：直接让你的 AI Agent 帮你迁移
+## Agent-Native Onboarding (Migrate Obsidian / Notion / Readwise in Minutes)
 
-既然底层是完全透明的 Markdown 与 JSON，**你不需要折腾脆弱的第三方格式转换器**。本仓库根目录已内置两份专为编码 Agent（Claude Code / Codex / Cursor / Antigravity / Windsurf）准备的规范文件：
+Because the storage layer is plain Markdown + JSON, **you don't need brittle third-party migration plugins**. This repo ships with an explicit schema contract designed for AI coding agents (**Claude Code, Codex, Cursor, Antigravity, Windsurf**):
 
-- **[AGENTS.md](AGENTS.md)**：写给 Agent 自动读取的**精确数据契约与防呆门禁**（包含 YAML 字段枚举、防止把几百篇旧笔记全部打上今天日期的「历史日期提取优先级」、Obsidian/Notion/Flomo 专有语法清洗规则、以及必跑的 `verify_release.py` 校验命令）。
-- **[PROMPTS.md](PROMPTS.md)**：4 段开箱即用的 **复制粘贴 Prompts**：
-  1. **冷启动定制**：让 Agent 先扫描你现有的笔记主题，写上你的个人署名，并定制贴合你真实关注领域的 `_data/catalog.json`；
-  2. **存量长文批量迁入**：将 Obsidian / Notion / 语雀文件夹无损清洗转入主域 `.md` + WebP；
-  3. **碎片闪念接入**：将 Flomo 官方导出的 HTML+图片 ZIP 或读书短评合入 `flomo/flomo_笔记.md`；
-  4. **外部采集流接入**：将 Readwise / Cubox / 浏览器书签转为 `_data/signals_snapshot.json.gz` 下半轨背景刻度。
+- **[AGENTS.md](AGENTS.md)**: Deterministic 4-source data contract, historical creation-date extraction rules (preventing agents from stamping 500 legacy notes with today's date), Obsidian `[[wikilink]]` & Notion UUID cleanup rules, and mandatory `verify_release.py` assertions.
+- **[PROMPTS.md](PROMPTS.md)**: 4 copy-paste prompts:
+  1. **Cold-Start Personalization**: Scan your existing notes (read-only), set your personal signature, and tailor `_data/catalog.json` to your real domains.
+  2. **Bulk Markdown Vault Migration**: Convert Obsidian / Notion folders into `L0–L3` notes + WebP assets while preserving true historical dates and internal cross-links.
+  3. **Quick Memos Ingestion**: Parse Apple Notes / Flomo ZIP / Kindle highlights into the bottom timestamped memo stream.
+  4. **External Reading Signals**: Map Readwise CSVs or browser `bookmarks.html` onto lower-track `Signals` ticks.
 
-### 三步跑通你的个人实例
+### 3-Step Quick Start
 
-> **隐私建议**：由于 GitHub 规定公开仓库被 `Fork` 后的副本强制也是公开的，建议使用本仓库右上角的 **`Use this template → Create a new repository`**（或本地 `git clone` 后推到你新建的 **`Private` 私有仓库**），确保你后续导入的个人笔记与闪念仅自己可见。
+> **Privacy Note**: GitHub forces forks of public repositories to remain public. Click **`Use this template → Create a new repository`** in the top-right corner of GitHub and choose **`Private`** so your personal notes and memos stay strictly yours.
 
-1. **基于模板创建你的私有仓库，并在 Agent 工具中打开本地目录**；
-2. 打开 **[PROMPTS.md](PROMPTS.md)**，复制 **Prompt 1** 与 **Prompt 2**（填入你自己的名字与本地笔记路径）发给你的 Agent；
-   - *若想先改上自己的个人署名并清空演示样本，也可直接在页面左上角点击署名旁 `✎` 自定义，或终端运行*：
-     ```bash
-     python3 _scripts/init_kb.py --name "你的署名" --clean-demo
-     ```
-3. **日常本地写作归档 & 免费线上发布**：
-   - 本地启动实时服务（支持网页端拖拽 `.md` 自动打标与 `⌘+Enter` 直写闪念）：
+1. **Create your private repository from this template** and clone it locally.
+2. **Initialize your personal signature & wipe the simulated starter dataset** (or paste **Prompt 1** from **[PROMPTS.md](PROMPTS.md)** into your coding agent):
+   ```bash
+   python3 _scripts/init_kb.py --name "YourName" --lang en --clean-demo
+   ```
+3. **Write locally & publish for free**:
+   - Run the local archiver server (supports drag-and-drop `.md` auto-tagging and `⌘+Enter` quick memos):
      ```bash
      python3 _scripts/desktop_server.py
-     # 浏览器打开 http://127.0.0.1:8765
+     # Open http://127.0.0.1:8765
      ```
-   - 推送到你的 GitHub 仓库，在 **Settings → Pages → Source** 选择 **`GitHub Actions`**，内置的 [deploy-pages.yml](.github/workflows/deploy-pages.yml) 每次 `git push` 都会自动编译并更新你的线上网页。
+   - To deploy on GitHub Pages, go to **Settings → Pages → Source**, select **`GitHub Actions`**, and push—[.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml) compiles and publishes automatically on every `git push`.
 
 ---
 
-## 三、目录结构速览
+## Repository Layout
 
 ```text
-├── AGENTS.md                   # 供 AI Agent 自动读取的 4 类数据契约与迁移防呆规范
-├── PROMPTS.md                  # 4 个直接复制给 Agent 的定制与数据迁移 Prompts
-├── kb.config.json              # 个人配置：左上角个人署名 (ownerName)、GitHub 仓库、图片存储模式
+├── AGENTS.md                   # Schema contract & guardrails read automatically by coding agents
+├── PROMPTS.md                  # 4 copy-paste prompts for Obsidian / Notion / Readwise migration
+├── kb.config.json              # Personal signature (ownerName), defaultLocale (en|zh), asset mode
 ├── _data/
-│   ├── catalog.json            # 双层分类词表（1~10 个一级主域 × 2~6 字二级标签）
-│   └── signals_snapshot.json.gz# （可选）外部阅读/书签采集流快照
-├── 01_思考与心智/ .. 05_生活与博物/ # 主域 Markdown 笔记与自动生成的 _index.md（内置 demo: true 模拟样本）
+│   ├── catalog.json            # 2-level taxonomy (1–10 root domains × concise 2nd-level tags, EN/ZH)
+│   └── signals_snapshot.json.gz# (Optional) external reading/bookmark signals snapshot
+├── 01_* .. 05_*/               # Domain Markdown notes + auto-generated _index.md (ships with demo: true samples)
 ├── flomo/
-│   ├── flomo_笔记.md            # ## YYYY-MM-DD HH:MM 倒序闪念流
-│   ├── notes/                  # 归入随手记的独立短篇 .md
-│   └── 当前思考的问题.md         # 顶栏「当前关注 →」对应问题单
+│   ├── flomo_笔记.md            # ## YYYY-MM-DD HH:MM reverse-chronological quick memos stream
+│   ├── notes/                  # Standalone short Markdown memos
+│   └── 当前思考的问题.md         # Backing file for the top-bar [Focus →] drawer
 └── _scripts/
-    ├── init_kb.py              # 一键改名、建目录、清理演示样本 (--clean-demo)
-    ├── archive_note.py         # 日常单篇/目录自动打标归档与直写 Flomo
-    ├── auto_classify.py        # 词表锚点 + TF-IDF 质心混合自动分类器
-    ├── upload_assets.py        # 本地图片自动转 WebP（默认存入 site/assets/）
-    ├── build_site.py           # 静态前端编译器（生成 site/）
-    ├── desktop_server.py       # 本机 127.0.0.1:8765 归档服务
-    └── verify_release.py       # 确定性门禁（Agent 迁移完必跑，确保 Schema 100% 合法）
+    ├── init_kb.py              # Set signature, switch locale (--lang en|zh), wipe demo data (--clean-demo)
+    ├── archive_note.py         # CLI auto-tagger & quick memo writer
+    ├── auto_classify.py        # Bilingual (EN/ZH) lexicon + TF-IDF centroid classifier
+    ├── upload_assets.py        # Compress local images to site/assets/<sha16>.webp
+    ├── build_site.py           # Static compiler -> site/
+    ├── desktop_server.py       # Local 127.0.0.1:8765 server & live archiver
+    └── verify_release.py       # Deterministic schema & date integrity gate
 ```
+
+## License
+
+MIT License (code, scripts, UI template, and `demo: true` starter samples). When you create your own vault from this template, your personal Markdown writings and media remain 100% your own copyright. See [LICENSE](LICENSE).

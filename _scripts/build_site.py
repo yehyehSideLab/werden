@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Dynamic Static Site Builder for Open-Source Personal Knowledge Base.
+"""Dynamic Bilingual (EN + ZH) Static Site Builder for Open-Source Personal Knowledge Base.
 
 Reads:
-  - `kb.config.json` (`ownerName`, `subtitle`, `githubRepo`, `assets`, `features`)
-  - `_data/catalog.json` (configurable 1..10 root domains & 2nd-level tags)
+  - `kb.config.json` (`ownerName`, `defaultLocale`, `subtitle`, `githubRepo`, `assets`, `features`)
+  - `_data/catalog.json` (configurable 1..10 root domains & 2nd-level tags, supporting `name` and `name_en`)
   - Markdown notes inside root domain folders + `flomo/`
   - Optional `_data/signals_snapshot.json.gz` (gracefully optional)
 
@@ -19,6 +19,7 @@ ROOT = SCRIPT_DIR.parent
 OUT_DIR = ROOT / "site"
 
 sys.path.insert(0, str(SCRIPT_DIR))
+import demo_en_corpus
 import kb_config
 from md_engine import render_markdown
 
@@ -169,12 +170,20 @@ def render_logo_png(size: int) -> bytes:
 def build() -> None:
     cfg = kb_config.load_config()
     owner_name = cfg["ownerName"]
+    default_locale = cfg.get("defaultLocale", "en")
     catalog = kb_config.load_catalog()
     domain_folders = kb_config.get_domain_folders(catalog)
     root_meta = {rtid: (fd, lbl) for fd, lbl, rtid in domain_folders}
+    root_en_map = {t["id"]: t.get("name_en", t["name"]) for t in catalog["tags"] if t.get("depth") == 1}
+    leaf_by_id = {t["id"]: t for t in catalog["tags"] if t.get("depth") == 2}
     default_root_tid = domain_folders[0][2] if domain_folders else "kb.01"
 
-    name_to_tid = {t["name"]: t["id"] for t in catalog["tags"] if t.get("depth") == 2}
+    name_to_tid: dict[str, str] = {}
+    for t in catalog["tags"]:
+        if t.get("depth") == 2:
+            name_to_tid[t["name"]] = t["id"]
+            if t.get("name_en"):
+                name_to_tid[t["name_en"]] = t["id"]
     tid_to_parent = {t["id"]: t.get("parent_id") for t in catalog["tags"]}
     git_revs = collect_git_revisions()
 
@@ -213,11 +222,16 @@ def build() -> None:
     inbound_links: dict[str, set[str]] = collections.defaultdict(set)
     depth_counts = {"L3": 0, "L2": 0, "L1": 0, "L0": 0}
     total_chars = 0
+    any_demo_notes = False
 
     for folder, label, root_tid, p, rel, did in raw_files:
         raw_txt = p.read_text(encoding="utf-8", errors="ignore")
         fm_raw, body = split_fm(raw_txt)
         meta = parse_fm(fm_raw)
+        is_demo = str(meta.get("demo", "")).lower() == "true"
+        if is_demo:
+            any_demo_notes = True
+
         title = meta.get("title") or ""
         if not title:
             for ln in body.splitlines()[:10]:
@@ -248,12 +262,12 @@ def build() -> None:
         sub = rel_inside.parts[0] if len(rel_inside.parts) > 1 else label
         disp_date, is_est = infer_note_date(str(meta.get("date", "")), p)
         tags = meta.get("tags", []) if isinstance(meta.get("tags"), list) else []
-        tag_ids = [name_to_tid[tg] for tg in tags if tg in name_to_tid]
+        tag_ids = list(dict.fromkeys(name_to_tid[tg] for tg in tags if tg in name_to_tid))
         if not tag_ids:
             tag_ids = [t["id"] for t in catalog["tags"] if t.get("parent_id") == root_tid][:1]
 
         gh_url = kb_config.github_blob_url(cfg, rel, edit=False)
-        docs_bodies[did] = {
+        doc_record = {
             "title": title,
             "crumb": f"{folder.replace('_', ' ')} / {sub}",
             "github_url": gh_url,
@@ -261,7 +275,7 @@ def build() -> None:
             "toc": toc,
             "html": rendered_html,
         }
-        notes_overview.append({
+        note_record = {
             "id": did,
             "title": title,
             "folder": folder,
@@ -272,7 +286,7 @@ def build() -> None:
             "github_url": gh_url,
             "type": meta.get("type", "concept"),
             "depth": depth,
-            "tags": [tg for tg in tags if tg in name_to_tid],
+            "tags": [leaf_by_id[tid]["name"] for tid in tag_ids if tid in leaf_by_id],
             "tag_ids": tag_ids,
             "date": disp_date,
             "dateEst": is_est,
@@ -280,7 +294,26 @@ def build() -> None:
             "imgs": imgs,
             "mermaids": mermaids,
             "excerpt": clean_excerpt(body, 96),
-        })
+        }
+
+        if is_demo and rel in demo_en_corpus.DEMO_NOTES_EN:
+            title_en, md_en = demo_en_corpus.DEMO_NOTES_EN[rel]
+            html_en, toc_en = render_markdown(md_en, rel, path_to_id)
+            primary_en = leaf_by_id[tag_ids[0]].get("name_en", "") if tag_ids and tag_ids[0] in leaf_by_id else ""
+            code_num = folder.split("_", 1)[0]
+            crumb_en = f"{code_num} {root_en_map.get(root_tid, label)}" + (f" / {primary_en}" if primary_en else "")
+            words_en = len(re.findall(r"[A-Za-z0-9_'-]+", md_en))
+            doc_record["title_en"] = title_en
+            doc_record["crumb_en"] = crumb_en
+            doc_record["toc_en"] = toc_en
+            doc_record["html_en"] = html_en
+            doc_record["words_en"] = words_en
+            note_record["title_en"] = title_en
+            note_record["excerpt_en"] = clean_excerpt(md_en, 132)
+            note_record["words_en"] = words_en
+
+        docs_bodies[did] = doc_record
+        notes_overview.append(note_record)
 
     for n in notes_overview:
         did = n["id"]
@@ -300,7 +333,7 @@ def build() -> None:
         _, qbody = split_fm(raw_q)
         qbody_clean = re.sub(r"^\s*#\s+[^\n]+\n", "", qbody, count=1)
         q_html, q_toc = render_markdown(qbody_clean, "flomo/当前思考的问题.md", path_to_id)
-        docs_bodies["atlas-inbox-questions"] = {
+        q_doc = {
             "title": "当前关注",
             "crumb": f"{owner_name} / 当前关注",
             "github_url": kb_config.github_blob_url(cfg, "flomo/当前思考的问题.md", edit=False),
@@ -309,6 +342,14 @@ def build() -> None:
             "toc": q_toc,
             "html": q_html,
         }
+        if any_demo_notes:
+            q_html_en, q_toc_en = render_markdown(demo_en_corpus.DEMO_QUESTIONS_EN_MD, "flomo/当前思考的问题.md", path_to_id)
+            q_doc["title_en"] = "Current Focus"
+            q_doc["crumb_en"] = f"{owner_name} / Current Focus"
+            q_doc["toc_en"] = q_toc_en
+            q_doc["html_en"] = q_html_en
+            q_doc["words_en"] = len(re.findall(r"[A-Za-z0-9_'-]+", demo_en_corpus.DEMO_QUESTIONS_EN_MD))
+        docs_bodies["atlas-inbox-questions"] = q_doc
         has_user_questions = True
 
     flomo_notes = []
@@ -322,12 +363,13 @@ def build() -> None:
         chars = len(re.sub(r"\s+", "", re.sub(r"!\[[^\]]*\]\([^)]+\)", "", body)))
         disp_date, _ = infer_note_date(str(meta.get("date", "")), fp)
         tags = meta.get("tags", []) if isinstance(meta.get("tags"), list) else []
-        tag_ids = [name_to_tid[tg] for tg in tags if tg in name_to_tid]
+        tag_ids = list(dict.fromkeys(name_to_tid[tg] for tg in tags if tg in name_to_tid))
         depth = meta.get("depth", "L1") if meta.get("depth") in ("L0", "L1", "L2", "L3") else "L1"
         gh_url = kb_config.github_blob_url(cfg, frel, edit=False)
         docs_bodies[fdid] = {
             "title": title,
             "crumb": f"Flomo 随手记 / {fp.parent.relative_to(ROOT / 'flomo').as_posix()}".rstrip(" /."),
+            "crumb_en": f"Quick Memos / {fp.parent.relative_to(ROOT / 'flomo').as_posix()}".rstrip(" /."),
             "github_url": gh_url,
             "edit_url": kb_config.github_blob_url(cfg, frel, edit=True),
             "chars": chars,
@@ -341,7 +383,7 @@ def build() -> None:
             "github_url": gh_url,
             "type": meta.get("type", "thought"),
             "depth": depth,
-            "tags": [tg for tg in tags if tg in name_to_tid],
+            "tags": [leaf_by_id[tid]["name"] for tid in tag_ids if tid in leaf_by_id],
             "tag_ids": tag_ids,
             "date": disp_date,
             "chars": chars,
@@ -372,39 +414,59 @@ def build() -> None:
     flomo_file = ROOT / "flomo/flomo_笔记.md"
     if flomo_file.exists():
         raw_fl = flomo_file.read_text(encoding="utf-8", errors="ignore")
-        _, fbody = split_fm(raw_fl)
+        fl_fm, fbody = split_fm(raw_fl)
+        fl_is_demo = "demo: true" in fl_fm.lower()
         fl_html, fl_toc = render_markdown(fbody, "flomo/flomo_笔记.md", path_to_id)
-        docs_bodies["atlas-inbox-flomo"] = {
+        fl_doc = {
             "title": "Flomo 挂历",
+            "title_en": "Quick Memos Stream",
             "crumb": f"{owner_name} / Flomo 挂历",
+            "crumb_en": f"{owner_name} / Quick Memos",
             "github_url": kb_config.github_blob_url(cfg, "flomo/flomo_笔记.md", edit=False),
             "chars": len(re.sub(r"\s+", "", fbody)),
             "toc": fl_toc[:60],
             "html": fl_html,
         }
         chunks = re.split(r"^##\s+(\d{4}-\d{2}-\d{2}[^\n]*)\n", fbody, flags=re.M)
+        en_md_blocks = []
         for idx, i in enumerate(range(1, len(chunks), 2)):
-            dt = chunks[i].strip()[:10]
+            raw_hdr = chunks[i].strip()
+            dt = raw_hdr[:10]
             content = chunks[i + 1].strip()
             tags = re.findall(r"#([\w\u4e00-\u9fa5/]+)", content)
             main_tag = tags[0] if tags else "闪念"
             clean_b = re.sub(r"#[\w\u4e00-\u9fa5/]+", "", content).strip()
-            flomo_memos.append({
+            memo_item = {
                 "id": f"flomo-{idx}",
                 "date": dt,
                 "tag": main_tag,
                 "chars": len(re.sub(r"\s+", "", content)),
                 "excerpt": clean_excerpt(clean_b or content, 100),
                 "fullText": content,
-            })
+            }
+            if fl_is_demo and idx < len(demo_en_corpus.DEMO_FLOMO_EN):
+                tag_en, txt_en = demo_en_corpus.DEMO_FLOMO_EN[idx]
+                memo_item["tag_en"] = tag_en
+                memo_item["excerpt_en"] = clean_excerpt(txt_en, 130)
+                memo_item["fullText_en"] = f"#{tag_en} {txt_en}"
+                en_md_blocks.append(f"## {raw_hdr}\n\n#{tag_en} {txt_en}")
+            flomo_memos.append(memo_item)
 
-    # Optional external signals snapshot (gracefully defaults to empty!)
+        if fl_is_demo and en_md_blocks:
+            en_fl_md = "\n\n".join(en_md_blocks)
+            fl_html_en, fl_toc_en = render_markdown(en_fl_md, "flomo/flomo_笔记.md", path_to_id)
+            fl_doc["html_en"] = fl_html_en
+            fl_doc["toc_en"] = fl_toc_en[:60]
+            fl_doc["words_en"] = len(re.findall(r"[A-Za-z0-9_'-]+", en_fl_md))
+        docs_bodies["atlas-inbox-flomo"] = fl_doc
+
     signals_overview = []
     signals_bodies = {}
     snap_path = kb_config.find_signals_snapshot()
     if snap_path and snap_path.exists():
         sz = json.loads(gzip.decompress(snap_path.read_bytes()).decode("utf-8"))
-        for s in sz.get("signals", []):
+        sig_is_demo = bool(sz.get("demo"))
+        for idx, s in enumerate(sz.get("signals", [])):
             valid_tids = [tid for tid in (s.get("tag_ids") or []) if tid in tid_to_parent]
             if not valid_tids:
                 continue
@@ -415,7 +477,8 @@ def build() -> None:
             excerpt = first_ev.get("quote") or first_ev.get("reason") or ""
             basis = s.get("basis", "description")
             sig_act = 3 if basis in ("full_text", "transcript") else (2 if basis == "partial_text" else 1)
-            signals_overview.append({
+
+            sig_ov = {
                 "id": sid,
                 "title": s["title"],
                 "date": s["date"],
@@ -427,13 +490,37 @@ def build() -> None:
                 "rootTid": parent_root,
                 "tag_ids": valid_tids,
                 "excerpt": excerpt[:110],
-            })
-            signals_bodies[sid] = {
+            }
+            sig_bd = {
                 "url": s.get("url", ""),
                 "archive_url": s.get("archive_url", ""),
                 "path": s.get("path", ""),
                 "evidences": s.get("evidences", []),
             }
+
+            if sig_is_demo:
+                leaf = leaf_by_id.get(valid_tids[0], {})
+                tag_en = leaf.get("name_en", "Systems")
+                defn_en = leaf.get("definition_en", "Curated reference note.")
+                tpl_title, tpl_reason = demo_en_corpus.SIGNAL_TEMPLATES_EN[idx % len(demo_en_corpus.SIGNAL_TEMPLATES_EN)]
+                ch_en = demo_en_corpus.SIGNAL_CHANNELS_EN[idx % len(demo_en_corpus.SIGNAL_CHANNELS_EN)]
+                t_en = tpl_title.format(tag=tag_en).strip()
+                if t_en and t_en[0].islower():
+                    t_en = t_en[0].upper() + t_en[1:]
+                r_en = tpl_reason.format(tag=tag_en, defn=defn_en)
+                sig_ov["title_en"] = t_en
+                sig_ov["channel_en"] = ch_en
+                sig_ov["excerpt_en"] = r_en[:128]
+                sig_bd["evidences_en"] = [
+                    {
+                        "tag_id": valid_tids[0],
+                        "quote": f"Simulated external reading signal (#demo) under '{tag_en}' — {defn_en}",
+                        "reason": r_en,
+                    }
+                ]
+
+            signals_overview.append(sig_ov)
+            signals_bodies[sid] = sig_bd
 
     import clean_ui_template
     importlib.reload(clean_ui_template)
@@ -443,7 +530,9 @@ def build() -> None:
         "generatedAt": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"),
         "config": {
             "ownerName": owner_name,
+            "defaultLocale": default_locale,
             "subtitle": cfg.get("subtitle", ""),
+            "subtitleEn": cfg.get("subtitleEn", ""),
             "githubRepo": cfg.get("githubRepo", ""),
         },
         "totalNotes": len(notes_overview),
@@ -528,6 +617,7 @@ def build() -> None:
         dom_summary.append({
             "id": rtid,
             "name": fd_label,
+            "name_en": root_en_map.get(rtid, fd_label),
             "personal": len(p_list),
             "l2_l3": sum(1 for n in p_list if n["depth"] in ("L2", "L3")),
             "signals": s_cnt,
@@ -535,18 +625,28 @@ def build() -> None:
     recent_notes = sorted(notes_overview, key=lambda x: x.get("date", ""), reverse=True)[:5]
     widget_payload = {
         "ownerName": owner_name,
+        "defaultLocale": default_locale,
         "updatedAt": overview_payload["generatedAt"],
         "totals": {"personal": len(notes_overview), "signals": len(signals_overview), "flomo": len(flomo_memos)},
         "depthCounts": depth_counts,
         "domains": dom_summary,
-        "recentNotes": [{"title": n["title"], "depth": n["depth"], "domain": n["domain"], "date": n["date"]} for n in recent_notes],
+        "recentNotes": [
+            {
+                "title": n["title"],
+                "title_en": n.get("title_en", n["title"]),
+                "depth": n["depth"],
+                "domain": n["domain"],
+                "date": n["date"],
+            }
+            for n in recent_notes
+        ],
     }
     (OUT_DIR / "widget-summary.json").write_text(json.dumps(widget_payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
     print(
-        f"Built '{owner_name}' site/:\n"
+        f"Built '{owner_name}' bilingual site/ (defaultLocale={default_locale}):\n"
         f"  - index.html       : {len(html_out.encode('utf-8'))//1024} KB\n"
-        f"  - data-overview.js : {len(ov_js.encode('utf-8'))//1024} KB ({len(notes_overview)} notes, {len(flomo_memos)} Flomo, {len(signals_overview)} signals)\n"
+        f"  - data-overview.js : {len(ov_js.encode('utf-8'))//1024} KB ({len(notes_overview)} notes, {len(flomo_memos)} memos, {len(signals_overview)} signals)\n"
         f"  - data-bodies.js   : {len(bd_js.encode('utf-8'))//1024} KB"
     )
 

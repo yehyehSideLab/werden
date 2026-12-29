@@ -1,6 +1,8 @@
 {
   "ownerName": "Alex",
+  "defaultLocale": "en",
   "subtitle": "个人认知与思考时间轴",
+  "subtitleEn": "Personal Cognitive Timeline & Plain-Text Vault",
   "githubRepo": "yehyehSideLab/werden",
   "githubBranch": "main",
   "assets": {

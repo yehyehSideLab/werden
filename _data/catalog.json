@@ -1,8 +1,8 @@
 {
-  "schema_version": "2.0",
-  "catalog_version": "2026.2-demo",
-  "updated_at": "2026-12-28",
-  "purpose": "可配置双层分类词表：顶层对应知识库主目录，二级标签控制在 2-6 字，克隆后可按个人领域自由改写。",
+  "schema_version": "2.1",
+  "catalog_version": "2026.3-bilingual",
+  "updated_at": "2026-12-29",
+  "purpose": "Configurable two-level taxonomy (EN + ZH): top-level maps to vault root folders; second-level tags stay concise so D3 timeline subtracks never wrap.",
   "tags": [
     {
       "id": "kb.01",
@@ -11,7 +11,10 @@
       "code": "01",
       "folder": "01_思考与心智",
       "name": "思考与心智",
-      "definition": "注意力分配、认知偏差、习惯设计、决策复盘与学习方法。"
+      "name_en": "Mind & Cognition",
+      "short_en": "01 Mind",
+      "definition": "注意力分配、认知偏差、习惯设计、决策复盘与学习方法。",
+      "definition_en": "Attention allocation, cognitive biases, habit architecture, judgment reviews, and synthesis methods."
     },
     {
       "id": "kb.02",
@@ -20,7 +23,10 @@
       "code": "02",
       "folder": "02_阅读与媒介",
       "name": "阅读与媒介",
-      "definition": "信息检索、知识结构、数据可视化、叙事表达与媒介观察。"
+      "name_en": "Media & Systems",
+      "short_en": "02 Media",
+      "definition": "信息检索、知识结构、数据可视化、叙事表达与媒介观察。",
+      "definition_en": "Plain-text PKM architecture, visual encoding, language models, structured writing, and information diet."
     },
     {
       "id": "kb.03",
@@ -29,7 +35,10 @@
       "code": "03",
       "folder": "03_创造与工程",
       "name": "创造与工程",
-      "definition": "智能体工作流、软件工程、产品交互设计与个人造物实践。"
+      "name_en": "Craft & Engineering",
+      "short_en": "03 Craft",
+      "definition": "智能体工作流、软件工程、产品交互设计与个人造物实践。",
+      "definition_en": "AI agent workflows, local-first software architecture, interaction design, indie tools, and workspace craft."
     },
     {
       "id": "kb.04",
@@ -38,7 +47,10 @@
       "code": "04",
       "folder": "04_商业与决策",
       "name": "商业与决策",
-      "definition": "宏观周期、行业与商业模式拆解、资源配置与组织协作。"
+      "name_en": "Markets & Strategy",
+      "short_en": "04 Strategy",
+      "definition": "宏观周期、行业与商业模式拆解、资源配置与组织协作。",
+      "definition_en": "Technology cycles, indie business economics, asymmetric allocation, field research, and async governance."
     },
     {
       "id": "kb.05",
@@ -47,37 +59,290 @@
       "code": "05",
       "folder": "05_生活与博物",
       "name": "生活与博物",
-      "definition": "历史文明、艺术建筑、哲学漫思、户外徒步与日常器物记录。"
+      "name_en": "Life & Humanities",
+      "short_en": "05 Life",
+      "definition": "历史文明、艺术建筑、哲学漫思、户外徒步与日常器物记录。",
+      "definition_en": "History of institutions, spatial architecture, philosophical essays, alpine trails, and everyday craft."
     },
 
-    { "id": "kb.01.attention", "depth": 2, "parent_id": "kb.01", "name": "感知与注意", "subfolder": "心智模型", "definition": "注意力保护、认知负荷与环境感知。", "keywords": ["注意力", "专注", "认知负荷", "心流", "感知", "观察"] },
-    { "id": "kb.01.motivation", "depth": 2, "parent_id": "kb.01", "name": "内在动机", "subfolder": "心智模型", "definition": "好奇心驱动、目标设定与长期正反馈。", "keywords": ["动机", "好奇心", "驱动", "目标", "反馈", "热情"] },
-    { "id": "kb.01.judgment", "depth": 2, "parent_id": "kb.01", "name": "判断与博弈", "subfolder": "决策复盘", "definition": "不确定性下的概率思维、偏差校准与博弈。", "keywords": ["判断", "决策", "概率", "偏差", "博弈", "贝叶斯", "复盘"] },
-    { "id": "kb.01.habit", "depth": 2, "parent_id": "kb.01", "name": "习惯与节律", "subfolder": "行为节律", "definition": "日常节律、启动摩擦设计与精力恢复。", "keywords": ["习惯", "摩擦", "节律", "睡眠", "精力", "行动", "触发"] },
-    { "id": "kb.01.learning", "depth": 2, "parent_id": "kb.01", "name": "学习与内化", "subfolder": "学习方法", "definition": "刻意练习、费曼输出、概念类比与记忆留存。", "keywords": ["学习", "内化", "类比", "记忆", "输出", "卡片", "反思"] },
+    {
+      "id": "kb.01.attention",
+      "depth": 2,
+      "parent_id": "kb.01",
+      "name": "感知与注意",
+      "name_en": "Attention",
+      "subfolder": "心智模型",
+      "definition": "注意力保护、认知负荷与环境感知。",
+      "definition_en": "Attention residue, cognitive load, focus protection, and sensory awareness.",
+      "keywords": ["attention", "focus", "cognitive load", "residue", "context switch", "distraction", "注意力", "专注", "认知负荷", "心流", "感知", "观察"]
+    },
+    {
+      "id": "kb.01.motivation",
+      "depth": 2,
+      "parent_id": "kb.01",
+      "name": "内在动机",
+      "name_en": "Motivation",
+      "subfolder": "心智模型",
+      "definition": "好奇心驱动、目标设定与长期正反馈。",
+      "definition_en": "Curiosity loops, intrinsic drive, feedback granularity, and sustained momentum.",
+      "keywords": ["motivation", "curiosity", "intrinsic", "feedback loop", "momentum", "drive", "动机", "好奇心", "驱动", "目标", "反馈", "热情"]
+    },
+    {
+      "id": "kb.01.judgment",
+      "depth": 2,
+      "parent_id": "kb.01",
+      "name": "判断与博弈",
+      "name_en": "Judgment",
+      "subfolder": "决策复盘",
+      "definition": "不确定性下的概率思维、偏差校准与博弈。",
+      "definition_en": "Probabilistic thinking, pre-mortems, bias calibration, and decision logs.",
+      "keywords": ["judgment", "decision", "premortem", "pre-mortem", "bias", "probability", "bayesian", "判断", "决策", "概率", "偏差", "博弈", "贝叶斯", "复盘"]
+    },
+    {
+      "id": "kb.01.habit",
+      "depth": 2,
+      "parent_id": "kb.01",
+      "name": "习惯与节律",
+      "name_en": "Routines",
+      "subfolder": "行为节律",
+      "definition": "日常节律、启动摩擦设计与精力恢复。",
+      "definition_en": "Deep work cadences, activation friction, WIP limits, and energy recovery.",
+      "keywords": ["habit", "routine", "deep work", "cadence", "friction", "wip", "energy", "sleep", "习惯", "摩擦", "节律", "睡眠", "精力", "行动", "触发"]
+    },
+    {
+      "id": "kb.01.learning",
+      "depth": 2,
+      "parent_id": "kb.01",
+      "name": "学习与内化",
+      "name_en": "Synthesis",
+      "subfolder": "学习方法",
+      "definition": "刻意练习、费曼输出、概念类比与记忆留存。",
+      "definition_en": "Deliberate practice, L0-L3 internalization, cross-domain analogies, and active recall.",
+      "keywords": ["synthesis", "learning", "analogy", "internalize", "recall", "feynman", "mental model", "学习", "内化", "类比", "记忆", "输出", "卡片", "反思"]
+    },
 
-    { "id": "kb.02.knowledge", "depth": 2, "parent_id": "kb.02", "name": "知识架构", "subfolder": "知识系统", "definition": "笔记组织、检索索引、纯文本归档与信息熵减。", "keywords": ["知识库", "笔记", "markdown", "obsidian", "notion", "索引", "检索", "归档"] },
-    { "id": "kb.02.dataviz", "depth": 2, "parent_id": "kb.02", "name": "视觉编码", "subfolder": "信息可视化", "definition": "图表设计、时间轴编码、信息密度与图形语法。", "keywords": ["可视化", "图表", "时间轴", "d3", "视觉编码", "色彩", "图形"] },
-    { "id": "kb.02.models", "depth": 2, "parent_id": "kb.02", "name": "模型与语义", "subfolder": "语言与模型", "definition": "语言模型表征、向量语义检索与机器理解。", "keywords": ["模型", "llm", "向量", "语义", "tf-idf", "表征", "推理"] },
-    { "id": "kb.02.narrative", "depth": 2, "parent_id": "kb.02", "name": "写作与叙事", "subfolder": "写作表达", "definition": "结构化写作、故事弧线、清晰表达与传播机制。", "keywords": ["写作", "叙事", "表达", "传播", "故事", "编辑", "文章"] },
-    { "id": "kb.02.media", "depth": 2, "parent_id": "kb.02", "name": "媒介观察", "subfolder": "媒介观察", "definition": "播客、长文、社区生态与信息摄入饮食。", "keywords": ["媒介", "播客", "阅读", "信息源", "rss", "社区", "出版"] },
+    {
+      "id": "kb.02.knowledge",
+      "depth": 2,
+      "parent_id": "kb.02",
+      "name": "知识架构",
+      "name_en": "PKM Systems",
+      "subfolder": "知识系统",
+      "definition": "笔记组织、检索索引、纯文本归档与信息熵减。",
+      "definition_en": "Plain-text longevity, Markdown vaults, indexing, and anti-fragile personal archives.",
+      "keywords": ["pkm", "markdown", "obsidian", "notion", "plain text", "vault", "archive", "index", "知识库", "笔记", "索引", "检索", "归档"]
+    },
+    {
+      "id": "kb.02.dataviz",
+      "depth": 2,
+      "parent_id": "kb.02",
+      "name": "视觉编码",
+      "name_en": "Data Viz",
+      "subfolder": "信息可视化",
+      "definition": "图表设计、时间轴编码、信息密度与图形语法。",
+      "definition_en": "Timeline encoding, Tufte-style information density, D3 scales, and visual grammar.",
+      "keywords": ["visualization", "dataviz", "timeline", "d3", "chart", "encoding", "density", "可视化", "图表", "时间轴", "视觉编码", "色彩", "图形"]
+    },
+    {
+      "id": "kb.02.models",
+      "depth": 2,
+      "parent_id": "kb.02",
+      "name": "模型与语义",
+      "name_en": "LLM & Search",
+      "subfolder": "语言与模型",
+      "definition": "语言模型表征、向量语义检索与机器理解。",
+      "definition_en": "Language model representations, TF-IDF centroids, embeddings, and semantic retrieval.",
+      "keywords": ["llm", "embedding", "tf-idf", "tfidf", "centroid", "semantic", "retrieval", "token", "模型", "向量", "语义", "表征", "推理"]
+    },
+    {
+      "id": "kb.02.narrative",
+      "depth": 2,
+      "parent_id": "kb.02",
+      "name": "写作与叙事",
+      "name_en": "Writing",
+      "subfolder": "写作表达",
+      "definition": "结构化写作、故事弧线、清晰表达与传播机制。",
+      "definition_en": "Non-fiction structure, essay hooks, clarity of argument, and narrative framing.",
+      "keywords": ["writing", "essay", "narrative", "prose", "editing", "structure", "story", "写作", "叙事", "表达", "传播", "故事", "编辑", "文章"]
+    },
+    {
+      "id": "kb.02.media",
+      "depth": 2,
+      "parent_id": "kb.02",
+      "name": "媒介观察",
+      "name_en": "Media Diet",
+      "subfolder": "媒介观察",
+      "definition": "播客、长文、社区生态与信息摄入饮食。",
+      "definition_en": "Signal-to-noise curation, RSS vs algorithmic feeds, long-form reading, and community ecosystems.",
+      "keywords": ["rss", "podcast", "newsletter", "feed", "information diet", "readwise", "curation", "媒介", "播客", "阅读", "信息源", "社区", "出版"]
+    },
 
-    { "id": "kb.03.agents", "depth": 2, "parent_id": "kb.03", "name": "智能体协作", "subfolder": "Agent实践", "definition": "AI Agent 工作流、契约设计、工具调用与自动评测。", "keywords": ["agent", "智能体", "prompt", "工作流", "自动化", "评测", "mcp"] },
-    { "id": "kb.03.software", "depth": 2, "parent_id": "kb.03", "name": "软件与架构", "subfolder": "工程实践", "definition": "本地优先架构、静态编译、脚本工具与系统稳定性。", "keywords": ["代码", "架构", "工程", "python", "git", "静态编译", "性能", "接口"] },
-    { "id": "kb.03.design", "depth": 2, "parent_id": "kb.03", "name": "产品与交互", "subfolder": "产品设计", "definition": "界面体验、交互反馈、信息层级与原型迭代。", "keywords": ["产品", "交互", "界面", "体验", "ux", "ui", "原型", "设计"] },
-    { "id": "kb.03.projects", "depth": 2, "parent_id": "kb.03", "name": "独立造物", "subfolder": "独立项目", "definition": "个人小工具、副业实验、开源项目与从零到一复盘。", "keywords": ["造物", "开源", "副业", "工具", "实验", "上线", "项目"] },
-    { "id": "kb.03.hardware", "depth": 2, "parent_id": "kb.03", "name": "硬件与空间", "subfolder": "硬件造物", "definition": "桌面效率设备、传感器、物理交互与工作空间。", "keywords": ["硬件", "设备", "桌面", "键盘", "传感器", "空间", "声学"] },
+    {
+      "id": "kb.03.agents",
+      "depth": 2,
+      "parent_id": "kb.03",
+      "name": "智能体协作",
+      "name_en": "AI Agents",
+      "subfolder": "Agent实践",
+      "definition": "AI Agent 工作流、契约设计、工具调用与自动评测。",
+      "definition_en": "Coding agent workflows, schema contracts, deterministic verifiers, and MCP toolchains.",
+      "keywords": ["agent", "claude", "codex", "cursor", "prompt", "workflow", "guardrail", "mcp", "verifier", "智能体", "工作流", "自动化", "评测"]
+    },
+    {
+      "id": "kb.03.software",
+      "depth": 2,
+      "parent_id": "kb.03",
+      "name": "软件与架构",
+      "name_en": "Architecture",
+      "subfolder": "工程实践",
+      "definition": "本地优先架构、静态编译、脚本工具与系统稳定性。",
+      "definition_en": "Local-first software, static compilation, Git-backed pipelines, and zero-ops hosting.",
+      "keywords": ["architecture", "local-first", "static site", "python", "git", "github pages", "compiler", "代码", "架构", "工程", "静态编译", "性能", "接口"]
+    },
+    {
+      "id": "kb.03.design",
+      "depth": 2,
+      "parent_id": "kb.03",
+      "name": "产品与交互",
+      "name_en": "Product UX",
+      "subfolder": "产品设计",
+      "definition": "界面体验、交互反馈、信息层级与原型迭代。",
+      "definition_en": "Interface subtraction, interaction latency, visual hierarchy, and rapid prototyping.",
+      "keywords": ["product", "ux", "ui", "interface", "interaction", "typography", "prototype", "产品", "交互", "界面", "体验", "原型", "设计"]
+    },
+    {
+      "id": "kb.03.projects",
+      "depth": 2,
+      "parent_id": "kb.03",
+      "name": "独立造物",
+      "name_en": "Indie Builds",
+      "subfolder": "独立项目",
+      "definition": "个人小工具、副业实验、开源项目与从零到一复盘。",
+      "definition_en": "Weekend micro-tools, open-source releases, shipping discipline, and 0-to-1 postmortems.",
+      "keywords": ["indie", "open source", "weekend build", "side project", "cli", "tool", "ship", "造物", "开源", "副业", "工具", "实验", "上线", "项目"]
+    },
+    {
+      "id": "kb.03.hardware",
+      "depth": 2,
+      "parent_id": "kb.03",
+      "name": "硬件与空间",
+      "name_en": "Workspace",
+      "subfolder": "硬件造物",
+      "definition": "桌面效率设备、传感器、物理交互与工作空间。",
+      "definition_en": "Ergonomic desk setups, lighting optics, mechanical inputs, and physical tools.",
+      "keywords": ["hardware", "desk", "lighting", "display", "keyboard", "ergonomics", "acoustics", "硬件", "设备", "桌面", "键盘", "传感器", "空间", "声学"]
+    },
 
-    { "id": "kb.04.cycles", "depth": 2, "parent_id": "kb.04", "name": "周期与趋势", "subfolder": "宏观观察", "definition": "技术浪潮、宏观经济周期与长期结构性变量。", "keywords": ["周期", "宏观", "趋势", "技术浪潮", "利率", "通胀", "人口"] },
-    { "id": "kb.04.business", "depth": 2, "parent_id": "kb.04", "name": "商业模式", "subfolder": "商业拆解", "definition": "产品定价、增长飞轮、成本结构与竞争壁垒。", "keywords": ["商业模式", "定价", "留存", "增长", "毛利", "护城河", "复购"] },
-    { "id": "kb.04.allocation", "depth": 2, "parent_id": "kb.04", "name": "赔率与配置", "subfolder": "配置与风控", "definition": "不对称赔率、资产配置、仓位控制与下行保护。", "keywords": ["赔率", "配置", "风险", "回撤", "复利", "仓位", "期望"] },
-    { "id": "kb.04.industry", "depth": 2, "parent_id": "kb.04", "name": "产业调研", "subfolder": "行业笔记", "definition": "上下游供需、企业访谈、财报与一线实证观察。", "keywords": ["行业", "供应链", "财报", "调研", "客户", "现金流"] },
-    { "id": "kb.04.org", "depth": 2, "parent_id": "kb.04", "name": "协作与治理", "subfolder": "组织协作", "definition": "小团队协作、激励相容、开源社区与契约秩序。", "keywords": ["协作", "团队", "组织", "激励", "治理", "分工", "社区"] },
+    {
+      "id": "kb.04.cycles",
+      "depth": 2,
+      "parent_id": "kb.04",
+      "name": "周期与趋势",
+      "name_en": "Tech Cycles",
+      "subfolder": "宏观观察",
+      "definition": "技术浪潮、宏观经济周期与长期结构性变量。",
+      "definition_en": "Infrastructure cost curves, inference deflation, macro cycles, and adoption lags.",
+      "keywords": ["cycle", "macro", "cost curve", "infrastructure", "inference", "adoption", "trend", "周期", "宏观", "趋势", "技术浪潮", "利率", "通胀"]
+    },
+    {
+      "id": "kb.04.business",
+      "depth": 2,
+      "parent_id": "kb.04",
+      "name": "商业模式",
+      "name_en": "Business",
+      "subfolder": "商业拆解",
+      "definition": "产品定价、增长飞轮、成本结构与竞争壁垒。",
+      "definition_en": "Small-giant pricing, organic retention, data portability moats, and unit economics.",
+      "keywords": ["pricing", "retention", "moat", "churn", "saas", "revenue", "margin", "商业模式", "定价", "留存", "增长", "毛利", "护城河", "复购"]
+    },
+    {
+      "id": "kb.04.allocation",
+      "depth": 2,
+      "parent_id": "kb.04",
+      "name": "赔率与配置",
+      "name_en": "Convexity",
+      "subfolder": "配置与风控",
+      "definition": "不对称赔率、资产配置、仓位控制与下行保护。",
+      "definition_en": "Asymmetric payoffs, barbell allocation of time & capital, and downside protection.",
+      "keywords": ["asymmetric", "convexity", "barbell", "allocation", "downside", "risk", "payoff", "赔率", "配置", "风险", "回撤", "复利", "仓位", "期望"]
+    },
+    {
+      "id": "kb.04.industry",
+      "depth": 2,
+      "parent_id": "kb.04",
+      "name": "产业调研",
+      "name_en": "Field Notes",
+      "subfolder": "行业笔记",
+      "definition": "上下游供需、企业访谈、财报与一线实证观察。",
+      "definition_en": "First-hand retail unit economics, supply chains, filings, and customer observations.",
+      "keywords": ["retail", "supply chain", "unit economics", "foot traffic", "filings", "cash flow", "行业", "供应链", "财报", "调研", "客户", "现金流"]
+    },
+    {
+      "id": "kb.04.org",
+      "depth": 2,
+      "parent_id": "kb.04",
+      "name": "协作与治理",
+      "name_en": "Async Teams",
+      "subfolder": "组织协作",
+      "definition": "小团队协作、激励相容、开源社区与契约秩序。",
+      "definition_en": "Async-first written culture, small-team coordination, incentives, and open-source governance.",
+      "keywords": ["async", "team", "meeting", "rfc", "governance", "incentive", "community", "协作", "团队", "组织", "激励", "治理", "分工"]
+    },
 
-    { "id": "kb.05.history", "depth": 2, "parent_id": "kb.05", "name": "历史与制度", "subfolder": "历史阅读", "definition": "技术社会史、制度变迁、城市演进与人类学视角。", "keywords": ["历史", "制度", "文明", "城市", "社会", "人类学", "演化"] },
-    { "id": "kb.05.art", "depth": 2, "parent_id": "kb.05", "name": "建筑与艺术", "subfolder": "审美漫游", "definition": "建筑空间、展览观感、摄影构图与视觉审美。", "keywords": ["建筑", "艺术", "展览", "博物馆", "摄影", "空间", "光影"] },
-    { "id": "kb.05.philosophy", "depth": 2, "parent_id": "kb.05", "name": "哲学与漫思", "subfolder": "哲学漫思", "definition": "日常存在思考、科学哲学与无功利跨界追问。", "keywords": ["哲学", "思考", "存在", "意义", "自由", "时间", "漫思"] },
-    { "id": "kb.05.outdoors", "depth": 2, "parent_id": "kb.05", "name": "山野与旅行", "subfolder": "行旅记录", "definition": "徒步路线、自然风物、异地漫游与感官记录。", "keywords": ["徒步", "山野", "旅行", "露营", "自然", "森林", "海岸"] },
-    { "id": "kb.05.craft", "depth": 2, "parent_id": "kb.05", "name": "日常与风物", "subfolder": "生活器物", "definition": "咖啡风味、料理实验、日常器物与生活手记。", "keywords": ["咖啡", "手冲", "料理", "器物", "日常", "书单", "电影"] }
+    {
+      "id": "kb.05.history",
+      "depth": 2,
+      "parent_id": "kb.05",
+      "name": "历史与制度",
+      "name_en": "History",
+      "subfolder": "历史阅读",
+      "definition": "技术社会史、制度变迁、城市演进与人类学视角。",
+      "definition_en": "Crop migrations, maritime trade networks, institutional evolution, and urban history.",
+      "keywords": ["history", "civilization", "trade", "institution", "anthropology", "urban", "monsoon", "历史", "制度", "文明", "城市", "社会", "人类学", "演化"]
+    },
+    {
+      "id": "kb.05.art",
+      "depth": 2,
+      "parent_id": "kb.05",
+      "name": "建筑与艺术",
+      "name_en": "Spatial Art",
+      "subfolder": "审美漫游",
+      "definition": "建筑空间、展览观感、摄影构图与视觉审美。",
+      "definition_en": "Museum daylighting, spatial circulation, architectural proportion, and visual aesthetics.",
+      "keywords": ["architecture", "museum", "daylight", "exhibition", "gallery", "spatial", "photography", "建筑", "艺术", "展览", "博物馆", "摄影", "光影"]
+    },
+    {
+      "id": "kb.05.philosophy",
+      "depth": 2,
+      "parent_id": "kb.05",
+      "name": "哲学与漫思",
+      "name_en": "Philosophy",
+      "subfolder": "哲学漫思",
+      "definition": "日常存在思考、科学哲学与无功利跨界追问。",
+      "definition_en": "Slow variables in a fast era, philosophy of time, and non-utilitarian inquiry.",
+      "keywords": ["philosophy", "slow", "time horizon", "meaning", "agency", "reflection", "contemplation", "哲学", "思考", "存在", "意义", "自由", "时间", "漫思"]
+    },
+    {
+      "id": "kb.05.outdoors",
+      "depth": 2,
+      "parent_id": "kb.05",
+      "name": "山野与旅行",
+      "name_en": "Trails",
+      "subfolder": "行旅记录",
+      "definition": "徒步路线、自然风物、异地漫游与感官记录。",
+      "definition_en": "Ridgeline traverses, ultralight pack lists, elevation profiles, and field journals.",
+      "keywords": ["hike", "trail", "ridge", "ultralight", "trek", "pack weight", "outdoors", "mountain", "徒步", "山野", "旅行", "露营", "自然", "森林"]
+    },
+    {
+      "id": "kb.05.craft",
+      "depth": 2,
+      "parent_id": "kb.05",
+      "name": "日常与风物",
+      "name_en": "Daily Craft",
+      "subfolder": "生活器物",
+      "definition": "咖啡风味、料理实验、日常器物与生活手记。",
+      "definition_en": "Pour-over extraction logs, cinema notes, tactile tools, and quiet daily observations.",
+      "keywords": ["coffee", "pour-over", "extraction", "grind", "cinema", "film", "craft", "咖啡", "手冲", "料理", "器物", "日常", "书单", "电影"]
+    }
   ]
 }

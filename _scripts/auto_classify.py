@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Cold-Start Safe Machine Classifier & Auto-Tagger (Dynamic Catalog + Hybrid Lexicon/TF-IDF).
+"""Bilingual (EN + ZH) Cold-Start Safe Machine Classifier & Auto-Tagger (Dynamic Catalog + Hybrid Lexicon/TF-IDF).
 
-Works seamlessly from Day 0 (0 notes in repo):
-  - Cold start (0..N notes): scores raw Markdown against `_data/catalog.json` tag names, definitions, and `keywords`.
+Works seamlessly from Day 0 (0 notes in repo) for BOTH English and Chinese Markdown vaults:
+  - Cold start (0..N notes): scores raw Markdown against `_data/catalog.json` `name` / `name_en`,
+    `definition` / `definition_en`, and bilingual `keywords`.
   - Corpus growth: automatically builds TF-IDF centroids from existing Markdown notes (and optional signals snapshot)
     and blends corpus similarity with catalog keyword anchors.
-  - Structural signals (length, headings, tables, citations, empirical/reflection markers) infer `type` and `depth` (`L0..L3`).
+  - Structural signals (word/character volume, headings, tables, Mermaid diagrams, empirical/book markers)
+    infer `type` (`reading | practice | concept | thought | reference`) and `depth` (`L0..L3`).
 """
 from __future__ import annotations
 import collections, datetime, gzip, json, math, re, sys
@@ -22,6 +24,15 @@ STOP_GRAMS = {
     "通过", "如果", "因为", "所以", "或者", "就是", "进行", "需要", "已经", "自己",
     "他们", "这种", "这些", "那些", "如何", "怎么", "其中", "作为", "成为", "不同",
     "主要", "核心", "问题", "部分", "第一", "第二", "第三", "第四", "第五",
+}
+
+STOP_WORDS_EN = {
+    "the", "and", "for", "that", "this", "with", "from", "have", "are", "was", "were",
+    "into", "your", "when", "what", "where", "which", "while", "will", "would", "could",
+    "should", "about", "after", "before", "between", "under", "over", "more", "most",
+    "some", "such", "than", "then", "them", "they", "their", "there", "these", "those",
+    "only", "also", "just", "very", "even", "much", "many", "each", "every", "other",
+    "using", "used", "make", "made", "does", "done", "been", "being", "through", "across",
 }
 
 
@@ -59,8 +70,9 @@ def extract_terms(text: str) -> collections.Counter:
     cleaned = re.sub(r"```[\s\S]*?```", " ", text.lower())
     cleaned = re.sub(r"https?://\S+", " ", cleaned)
     cnt: collections.Counter = collections.Counter()
-    for w in re.findall(r"[a-z][a-z0-9_-]{2,20}", cleaned):
-        cnt[w] += 1
+    for w in re.findall(r"[a-z][a-z0-9_-]{2,22}", cleaned):
+        if w not in STOP_WORDS_EN:
+            cnt[w] += 1
     for run in re.findall(r"[\u4e00-\u9fff]{2,}", cleaned):
         for i in range(len(run) - 1):
             bg = run[i : i + 2]
@@ -69,13 +81,24 @@ def extract_terms(text: str) -> collections.Counter:
     return cnt
 
 
+def effective_unit_volume(body: str) -> int:
+    """Comparable information volume across Chinese (chars) and English (~3.2 effective chars per word)."""
+    cjk = len(re.findall(r"[\u4e00-\u9fff]", body))
+    en_words = len(re.findall(r"[A-Za-z0-9_'-]+", body))
+    return cjk + int(en_words * 3.4)
+
+
 class CorpusClassifier:
     def __init__(self) -> None:
         self.catalog = kb_config.load_catalog()
         self.roots = [t for t in self.catalog["tags"] if t.get("depth") == 1]
         self.leaves = [t for t in self.catalog["tags"] if t.get("depth") == 2]
         self.root_by_id = {r["id"]: r for r in self.roots}
-        self.leaf_by_name = {t["name"]: t for t in self.leaves}
+        self.leaf_by_name: dict[str, dict] = {}
+        for t in self.leaves:
+            self.leaf_by_name[t["name"]] = t
+            if t.get("name_en"):
+                self.leaf_by_name[t["name_en"]] = t
         self.leaf_by_id = {t["id"]: t for t in self.leaves}
         self.domain_folders = kb_config.get_domain_folders(self.catalog)
         self.root_folder_map = {rtid: (fd, lbl) for fd, lbl, rtid in self.domain_folders}
@@ -87,16 +110,20 @@ class CorpusClassifier:
         self._fit()
 
     def _fit(self) -> None:
-        # 1. Seed every leaf tag with its catalog name, definition, and keywords (guarantees cold-start works at 0 notes)
         for t in self.leaves:
-            seed_txt = f"{t['name']} {t.get('definition', '')} {' '.join(t.get('keywords', []))}"
+            seed_txt = " ".join([
+                t["name"],
+                t.get("name_en", ""),
+                t.get("definition", ""),
+                t.get("definition_en", ""),
+                " ".join(t.get("keywords", [])),
+            ])
             terms = extract_terms(seed_txt)
             self.total_docs += 1
             for k, v in terms.items():
                 self.doc_freq[k] += 1
                 self.tag_term_tf[t["name"]][k] += v * 3
 
-        # 2. Learn from existing curated notes in root domain folders
         for folder, _, _ in self.domain_folders:
             fdir = ROOT / folder
             if not fdir.exists():
@@ -107,17 +134,19 @@ class CorpusClassifier:
                 raw = p.read_text(encoding="utf-8", errors="ignore")
                 fm_raw, body = split_fm(raw)
                 meta = parse_fm(fm_raw)
-                tags = [tg for tg in (meta.get("tags") or []) if tg in self.leaf_by_name]
-                if not tags:
+                canonical_tags = []
+                for tg in (meta.get("tags") or []):
+                    if tg in self.leaf_by_name:
+                        canonical_tags.append(self.leaf_by_name[tg]["name"])
+                if not canonical_tags:
                     continue
                 terms = extract_terms(f"{meta.get('title', p.stem)} {body[:5000]}")
                 self.total_docs += 1
                 for k in terms:
                     self.doc_freq[k] += 1
-                for tg in tags:
+                for tg in canonical_tags:
                     self.tag_term_tf[tg].update(terms)
 
-        # 3. Optional external signals snapshot
         snap_path = kb_config.find_signals_snapshot()
         if snap_path and snap_path.exists():
             try:
@@ -136,11 +165,10 @@ class CorpusClassifier:
             except Exception:
                 pass
 
-        # 4. Build normalized TF-IDF centroids per tag
         n_docs = max(1, self.total_docs)
         for tg_name, tf_cnt in self.tag_term_tf.items():
             vec: dict[str, float] = {}
-            for term, freq in tf_cnt.most_common(180):
+            for term, freq in tf_cnt.most_common(220):
                 idf = math.log((n_docs + 1.0) / (self.doc_freq[term] + 1.0)) + 1.0
                 vec[term] = (1.0 + math.log(freq)) * idf
             norm = math.sqrt(sum(v * v for v in vec.values())) or 1.0
@@ -157,7 +185,7 @@ class CorpusClassifier:
                     title = ln[2:].strip()
                     break
         if not title:
-            title = Path(filename_hint or "未命名笔记").stem.replace("_", " ")
+            title = Path(filename_hint or "Untitled Note").stem.replace("_", " ")
 
         full_low = f"{title}\n{body}".lower()
         doc_terms = extract_terms(f"{title} {title} {body[:8000]}")
@@ -172,20 +200,25 @@ class CorpusClassifier:
         scores: list[tuple[float, str]] = []
         for t in self.leaves:
             tname = t["name"]
+            tname_en = (t.get("name_en") or "").lower()
             centroid = self.tag_centroids.get(tname, {})
             cos = sum(val * centroid.get(term, 0.0) for term, val in doc_vec.items())
             kw_hits = 0.0
-            if tname.lower() in full_low:
+            if tname.lower() in full_low or (tname_en and tname_en in full_low):
                 kw_hits += 0.35
             for kw in t.get("keywords", []):
-                if kw.lower() in full_low:
-                    kw_hits += 0.16 if kw.lower() in title.lower() else 0.08
+                kl = kw.lower()
+                if kl and kl in full_low:
+                    kw_hits += 0.16 if kl in title.lower() else 0.08
             scores.append((cos + min(0.75, kw_hits), tname))
 
         scores.sort(reverse=True)
-        existing_valid = [tg for tg in (existing.get("tags") or []) if tg in self.leaf_by_name]
+        existing_valid = []
+        for tg in (existing.get("tags") or []):
+            if tg in self.leaf_by_name:
+                existing_valid.append(self.leaf_by_name[tg]["name"])
         if existing_valid:
-            chosen_tags = existing_valid[:3]
+            chosen_tags = list(dict.fromkeys(existing_valid))[:3]
         else:
             top_score = scores[0][0] if scores else 0.0
             chosen_tags = [scores[0][1]] if scores else [self.leaves[0]["name"]]
@@ -199,29 +232,30 @@ class CorpusClassifier:
         subfolder = primary_leaf.get("subfolder") or primary_leaf["name"]
 
         clean_chars = len(re.sub(r"\s+", "", body))
+        eff_vol = effective_unit_volume(body)
         headings = len(re.findall(r"^#{1,3}\s+", body, flags=re.M))
         has_table_or_diagram = ("|---" in body) or ("```mermaid" in body) or ("![" in body)
 
         note_type = existing.get("type") if existing.get("type") in ("reading", "practice", "concept", "thought", "reference") else ""
         if not note_type:
-            if any(k in full_low for k in ("读书笔记", "拆解笔记", "精读", "全书", "作者", "章节", "《")):
+            if any(k in full_low for k in ("读书笔记", "拆解笔记", "精读", "全书", "章节", "《", "book notes", "chapter", "reading notes", "paper notes")):
                 note_type = "reading"
-            elif any(k in full_low for k in ("实盘", "复盘", "项目实战", "作品集", "实测", "调研报告", "设计方案")):
+            elif any(k in full_low for k in ("实盘", "复盘", "项目实战", "作品集", "实测", "调研报告", "设计方案", "postmortem", "benchmark", "experiment", "field test", "shipped", "retrospective")):
                 note_type = "practice"
-            elif any(k in full_low for k in ("清单", "速查", "索引", "汇总", "书单")):
+            elif any(k in full_low for k in ("清单", "速查", "索引", "汇总", "书单", "checklist", "cheatsheet", "cheat sheet", "reference", "index")):
                 note_type = "reference"
-            elif clean_chars < 900 or headings <= 1:
+            elif eff_vol < 750 or headings <= 1:
                 note_type = "thought"
             else:
                 note_type = "concept"
 
         depth = existing.get("depth") if existing.get("depth") in ("L0", "L1", "L2", "L3") else ""
         if not depth:
-            if note_type == "practice" and clean_chars >= 1500:
+            if note_type == "practice" and (eff_vol >= 900 or has_table_or_diagram):
                 depth = "L3"
-            elif clean_chars >= 1800 and (has_table_or_diagram or headings >= 4):
+            elif eff_vol >= 1000 and (has_table_or_diagram or headings >= 3):
                 depth = "L2"
-            elif clean_chars >= 450 or headings >= 2:
+            elif eff_vol >= 360 or headings >= 2:
                 depth = "L1"
             else:
                 depth = "L0"

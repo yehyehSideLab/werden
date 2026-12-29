@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -7,11 +7,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Alex" />
   <meta name="theme-color" content="#ffffff" />
-  <link rel="manifest" href="manifest.json?v=1798470029" />
-  <link rel="icon" href="favicon.png?v=1798470029" type="image/png" sizes="64x64" />
-  <link rel="icon" href="icon.svg?v=1798470029" type="image/svg+xml" />
-  <link rel="shortcut icon" href="favicon.ico?v=1798470029" />
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=1798470029" />
+  <link rel="manifest" href="manifest.json?v=1798516113" />
+  <link rel="icon" href="favicon.png?v=1798516113" type="image/png" sizes="64x64" />
+  <link rel="icon" href="icon.svg?v=1798516113" type="image/svg+xml" />
+  <link rel="shortcut icon" href="favicon.ico?v=1798516113" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=1798516113" />
   <title>Alex</title>
   <style>
     :root {
@@ -535,7 +535,7 @@
     <div class="top-hdr-inner">
       <div class="hdr-left">
         <div class="owner-wrap" id="owner-wrap">
-          <button class="brand" id="brand-btn" onclick="resetHome()" ondblclick="event.preventDefault();startEditPersonalName()" title="返回时间总览（双击或点右侧图标自定义个人署名）">
+          <button class="brand" id="brand-btn" onclick="resetHome()" ondblclick="event.preventDefault();startEditPersonalName()" title="Back to Timeline (double-click or click ✎ to customize your name)">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round">
               <path d="M19.8 13.6 A8.2 8.2 0 1 1 10.4 3.9"/>
               <path d="M15.8 13.2 A4.4 4.4 0 1 1 10.8 7.8"/>
@@ -543,21 +543,22 @@
             </svg>
             <span id="brand-label">Alex</span>
           </button>
-          <input id="owner-name-input" class="owner-name-input hidden" type="text" maxlength="32" aria-label="自定义个人署名" />
-          <button class="owner-edit-btn" id="owner-edit-btn" type="button" onclick="startEditPersonalName()" title="自定义个人署名">✎</button>
+          <input id="owner-name-input" class="owner-name-input hidden" type="text" maxlength="32" aria-label="Customize personal signature" />
+          <button class="owner-edit-btn" id="owner-edit-btn" type="button" onclick="startEditPersonalName()" title="Customize personal signature">✎</button>
         </div>
         <div class="seg" id="hdr-nav-seg">
-          <button class="top-nav active" data-view="timeline" onclick="switchView('timeline')">时间总览</button>
-          <button class="top-nav" data-view="library" onclick="switchView('library')">全知识库</button>
+          <button class="top-nav active" data-view="timeline" onclick="switchView('timeline')">Timeline</button>
+          <button class="top-nav" data-view="library" onclick="switchView('library')">Library</button>
         </div>
         <span class="hdr-counts" id="hdr-counts"></span>
       </div>
       <div class="hdr-right">
-        <button class="btn-quiet desktop-flex" id="hdr-focus-btn" onclick="openDoc('atlas-inbox-questions')">当前关注 →</button>
-        <button class="theme-btn mobile-flex" id="m-focus-btn" onclick="openDoc('atlas-inbox-questions')" title="当前关注">◎</button>
-        <button class="btn-quiet hidden" id="btn-sync-cloud" onclick="triggerCloudSync()" title="同步 GitHub 与 Google Cloud 线上网页">↻ 云同步</button>
-        <button class="archive-trigger-btn desktop-flex" id="btn-open-archive" onclick="openArchiveModal()">+ 归档文档</button>
-        <button class="theme-btn" onclick="toggleTheme()" title="深浅色">◐</button>
+        <button class="btn-quiet desktop-flex" id="hdr-focus-btn" onclick="openDoc('atlas-inbox-questions')">Focus →</button>
+        <button class="theme-btn mobile-flex" id="m-focus-btn" onclick="openDoc('atlas-inbox-questions')" title="Current Focus">◎</button>
+        <button class="btn-quiet hidden" id="btn-sync-cloud" onclick="triggerCloudSync()" title="Sync cloud">↻ Sync</button>
+        <button class="archive-trigger-btn desktop-flex" id="btn-open-archive" onclick="openArchiveModal()">+ Archive</button>
+        <button class="theme-btn" id="btn-lang-toggle" onclick="toggleLang()" title="Switch English / 中文" style="width:auto;padding:0 9px;font-size:var(--fs-xs);font-weight:600;">中文</button>
+        <button class="theme-btn" onclick="toggleTheme()" title="Toggle dark/light theme">◐</button>
       </div>
     </div>
   </header>
@@ -568,18 +569,18 @@
         <div id="tl-overview-wrap">
           <div class="top-bar">
             <div class="micro-legend">
-              <span>■ 个人 L0–L3（柱高=层级）</span>
-              <span>● 核心作品（Top 5%）</span>
-              <span>| 采集</span>
+              <span id="leg-notes">■ Notes L0–L3 (height = depth)</span>
+              <span id="leg-top">● Landmarks (Top 5%)</span>
+              <span id="leg-sig">| Signals</span>
               <button class="zoom-pill hidden" id="tl-zoom-reset" onclick="resetHomeZoom()"></button>
             </div>
             <div class="controls-row">
               <div class="seg" id="tl-range-seg">
-                <button class="active" data-range="1y" onclick="setTimeRange('1y')">近 1 年</button>
-                <button data-range="all" onclick="setTimeRange('all')">全部</button>
+                <button class="active" data-range="1y" onclick="setTimeRange('1y')">Last 1Y</button>
+                <button data-range="all" onclick="setTimeRange('all')">All</button>
               </div>
               <div class="seg" id="tl-depth-seg">
-                <button class="active" data-depth="all" onclick="setDepthFilter('all')">全部</button>
+                <button class="active" data-depth="all" onclick="setDepthFilter('all')">All</button>
                 <button data-depth="L23" onclick="setDepthFilter('L23')">L2+L3</button>
                 <button data-depth="L3" onclick="setDepthFilter('L3')">L3</button>
               </div>
@@ -708,55 +709,55 @@
 
         <div id="arch-pane-compose" class="form-field">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-            <label class="form-lbl" style="margin:0;">输入或一键填入模拟笔记（实时体验自动分类与 L0–L3 判定）</label>
+            <label class="form-lbl" id="arch-compose-lbl" style="margin:0;">Write or load a sample Markdown note (live auto-tagging & L0–L3 depth inference)</label>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="tag-pick" onclick="fillDemoPreset('practice')">填入示例：项目复盘 (L3)</button>
-            <button type="button" class="tag-pick" onclick="fillDemoPreset('thought')">填入示例：个人洞察 (L2)</button>
-            <button type="button" class="tag-pick" onclick="fillDemoPreset('reading')">填入示例：读书拆解 (L1)</button>
+            <button type="button" class="tag-pick" id="btn-preset-practice" onclick="fillDemoPreset('practice')">Sample: Project Postmortem (L3)</button>
+            <button type="button" class="tag-pick" id="btn-preset-thought" onclick="fillDemoPreset('thought')">Sample: Mental Model (L2)</button>
+            <button type="button" class="tag-pick" id="btn-preset-reading" onclick="fillDemoPreset('reading')">Sample: Book Synthesis (L1)</button>
           </div>
-          <textarea class="form-input" id="arch-compose-text" rows="7" style="height:auto;min-height:152px;padding:10px 12px;resize:vertical;line-height:1.6;font-family:inherit;" placeholder="# 输入笔记标题&#10;&#10;直接粘贴或写下几段思考，系统会自动识别归属主域、二级标签与内化层级并插入时间轴…"></textarea>
+          <textarea class="form-input" id="arch-compose-text" rows="7" style="height:auto;min-height:152px;padding:10px 12px;resize:vertical;line-height:1.6;font-family:inherit;" placeholder="# Note Title&#10;&#10;Paste or draft a few paragraphs — domain, tags, and L0–L3 synthesis depth are inferred automatically and plotted onto the timeline…"></textarea>
         </div>
 
         <div id="arch-pane-path" class="form-field hidden">
-          <label class="form-lbl">本机 .md 文件或文件夹路径（自动解析同目录配图）</label>
+          <label class="form-lbl" id="arch-path-lbl">Local .md file or folder path (resolves relative images automatically)</label>
           <div style="display:flex;gap:8px;">
-            <input class="form-input" id="arch-local-path" type="text" placeholder="例如 ~/Downloads/笔记.md 或 ~/Desktop/导出目录" />
-            <button class="btn-quiet" onclick="pickNativePath('file')">选文件…</button>
-            <button class="btn-quiet" onclick="pickNativePath('folder')">选文件夹…</button>
+            <input class="form-input" id="arch-local-path" type="text" placeholder="e.g. ~/Downloads/note.md or ~/Documents/ObsidianVault" />
+            <button class="btn-quiet" id="btn-pick-file" onclick="pickNativePath('file')">Pick File…</button>
+            <button class="btn-quiet" id="btn-pick-folder" onclick="pickNativePath('folder')">Pick Folder…</button>
           </div>
         </div>
 
         <div id="arch-pane-upload" class="form-field hidden">
-          <label class="form-lbl">选择或拖入你电脑上的 .md 文件（支持多选批量试导）</label>
+          <label class="form-lbl" id="arch-up-top-lbl">Select or drag-and-drop .md files from your computer (batch supported)</label>
           <label class="drop-zone" id="arch-dropzone">
             <input id="arch-file-input" type="file" multiple accept=".md,.markdown,.png,.jpg,.jpeg,.webp,.svg,.pdf" style="display:none;" onchange="updateUploadLabel()" />
-            <div id="arch-upload-lbl">点击选择或将 .md 文件拖拽到此处</div>
+            <div id="arch-upload-lbl">Click to choose or drop .md files here</div>
           </label>
         </div>
 
         <div id="arch-pane-flomo" class="form-field hidden">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-            <label class="form-lbl" style="margin:0;">写进底部 Flomo 随手记轨（按 ⌘+Enter 提交）</label>
-            <button type="button" class="tag-pick" onclick="fillDemoPreset('flomo')">填入示例闪念</button>
+            <label class="form-lbl" id="arch-flomo-lbl" style="margin:0;">Append to bottom Quick Memos stream (⌘+Enter to submit)</label>
+            <button type="button" class="tag-pick" id="btn-preset-flomo" onclick="fillDemoPreset('flomo')">Load sample memo</button>
           </div>
-          <textarea class="form-input" id="arch-flomo-text" rows="5" style="height:auto;min-height:116px;padding:10px 12px;resize:vertical;line-height:1.6;font-family:inherit;" placeholder="写几句随想、日常观察或短复盘…"></textarea>
+          <textarea class="form-input" id="arch-flomo-text" rows="5" style="height:auto;min-height:116px;padding:10px 12px;resize:vertical;line-height:1.6;font-family:inherit;" placeholder="Jot a fleeting observation, design insight, or quick reflection…"></textarea>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;">
-            <span style="font-size:var(--fs-xs);color:var(--muted);">标签：</span>
+            <span style="font-size:var(--fs-xs);color:var(--muted);" id="arch-ftag-caption">Tag:</span>
             <div class="seg" id="arch-flomo-tag-seg">
-              <button type="button" class="active" data-ftag="auto" onclick="setFlomoTag('auto')">机器自动</button>
-              <button type="button" data-ftag="思考复盘" onclick="setFlomoTag('思考复盘')">#思考复盘</button>
-              <button type="button" data-ftag="阅读摘录" onclick="setFlomoTag('阅读摘录')">#阅读摘录</button>
-              <button type="button" data-ftag="日常记录" onclick="setFlomoTag('日常记录')">#日常记录</button>
+              <button type="button" class="active" data-ftag="auto" onclick="setFlomoTag('auto')">Auto</button>
+              <button type="button" data-ftag="Reflection" onclick="setFlomoTag('Reflection')">#Reflection</button>
+              <button type="button" data-ftag="Reading" onclick="setFlomoTag('Reading')">#Reading</button>
+              <button type="button" data-ftag="Daily" onclick="setFlomoTag('Daily')">#Daily</button>
             </div>
           </div>
         </div>
 
         <div id="arch-dest-wrap" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-          <span class="form-lbl" style="margin:0;">归档去向</span>
+          <span class="form-lbl" id="arch-dest-lbl" style="margin:0;">Destination</span>
           <div class="seg" id="arch-dest-seg">
-            <button type="button" class="active" data-adest="auto" onclick="setArchDest('auto')">自动归入主域</button>
-            <button type="button" data-adest="flomo" onclick="setArchDest('flomo')">存入随手记</button>
+            <button type="button" class="active" data-adest="auto" onclick="setArchDest('auto')">Auto-Route to Domain</button>
+            <button type="button" data-adest="flomo" onclick="setArchDest('flomo')">Quick Memos</button>
           </div>
         </div>
 
@@ -819,10 +820,10 @@
     <img id="lightbox-img" src="" alt="" />
   </div>
 
-  <script src="d3.v7.min.js?v=1798470029"></script>
-  <script src="gsap.min.js?v=1798470029"></script>
-  <script src="data-overview.js?v=1798470029"></script>
-  <script defer src="data-bodies.js?v=1798470029"></script>
+  <script src="d3.v7.min.js?v=1798516113"></script>
+  <script src="gsap.min.js?v=1798516113"></script>
+  <script src="data-overview.js?v=1798516113"></script>
+  <script defer src="data-bodies.js?v=1798516113"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <script>
     const OV = window.ATLAS_OVERVIEW;
@@ -958,6 +959,7 @@
             window.ATLAS_BODIES.docs[sn.id] = {
               title: sn.title,
               crumb: `${sn.domain} / 浏览器沙盒试写`,
+            crumb_en: `${TAG_BY_ID.get(sn.rootTid)?.name_en || sn.domain} / Browser Sandbox`,
               github_url: '',
               chars: sn.chars || 0,
               toc: [],
@@ -979,7 +981,14 @@
       return [new Date(minAllYear, 0, 1, 0, 0, 0), new Date(maxY, 11, 31, 23, 59, 59)];
     }
 
+    const urlLangParam = new URLSearchParams(location.search).get('lang');
+    const defaultCfgLang = (OV.config && OV.config.defaultLocale === 'zh') ? 'zh' : 'en';
+    const initialLang = (urlLangParam === 'en' || urlLangParam === 'zh')
+      ? urlLangParam
+      : (localStorage.getItem('kb-lang') || defaultCfgLang);
+
     const state = {
+      lang: initialLang,
       view: 'timeline',
       timeRange: '1y',
       depthFilter: 'all',
@@ -1006,6 +1015,222 @@
       archTags: new Set(),
       droppedFiles: null
     };
+
+    function isEn() { return state.lang === 'en'; }
+    function tTag(tOrId) {
+      if (!tOrId) return '';
+      const t = typeof tOrId === 'string' ? TAG_BY_ID.get(tOrId) : tOrId;
+      if (!t) return String(tOrId);
+      return (isEn() && t.name_en) ? t.name_en : t.name;
+    }
+    function tRootShort(r, idx) {
+      const code = r.code || String(idx + 1).padStart(2, '0');
+      if (isEn()) return r.short_en || `${code} ${(r.name_en || r.name).split(/\s+/)[0]}`;
+      return `${code} ${r.name.slice(0, 2)}`;
+    }
+    function tTitle(it) {
+      if (!it) return '';
+      return (isEn() && it.title_en) ? it.title_en : it.title;
+    }
+    function tExcerpt(it) {
+      if (!it) return '';
+      return (isEn() && it.excerpt_en) ? it.excerpt_en : (it.excerpt || '');
+    }
+    function tChannel(it) {
+      if (!it) return '';
+      return (isEn() && it.channel_en) ? it.channel_en : (it.channel || (isEn() ? 'Signal' : '采集'));
+    }
+    function tDomain(it) {
+      if (!it) return '';
+      if (it.rootTid) return tTag(it.rootTid);
+      if (isEn() && (it.domain === 'Flomo 随手记' || it.folder === 'flomo')) return 'Quick Memos';
+      return it.domain || '';
+    }
+    function tMemoTag(f) {
+      return (isEn() && f.tag_en) ? f.tag_en : f.tag;
+    }
+    function tMemoExcerpt(f) {
+      return (isEn() && f.excerpt_en) ? f.excerpt_en : f.excerpt;
+    }
+    function tMemoFull(f) {
+      return (isEn() && f.fullText_en) ? f.fullText_en : f.fullText;
+    }
+    function tDocTitle(doc, it) {
+      if (isEn() && doc.title_en) return doc.title_en;
+      if (it) return tTitle(it);
+      return doc.title || '';
+    }
+    function tDocCrumb(doc) {
+      return (isEn() && doc.crumb_en) ? doc.crumb_en : (doc.crumb || '');
+    }
+    function tDocHtml(doc) {
+      return (isEn() && doc.html_en) ? doc.html_en : (doc.html || '');
+    }
+    function tDocToc(doc) {
+      return (isEn() && doc.toc_en) ? doc.toc_en : (doc.toc || []);
+    }
+
+    function applyStaticLang() {
+      const en = isEn();
+      document.documentElement.lang = en ? 'en' : 'zh-CN';
+      const langBtn = document.getElementById('btn-lang-toggle');
+      if (langBtn) langBtn.textContent = en ? '中文' : 'EN';
+
+      const brandBtn = document.getElementById('brand-btn');
+      if (brandBtn) brandBtn.title = en
+        ? 'Back to Timeline (double-click or click ✎ to set your personal signature)'
+        : '返回时间总览（双击或点右侧图标自定义个人署名）';
+      const editOwnerBtn = document.getElementById('owner-edit-btn');
+      if (editOwnerBtn) editOwnerBtn.title = en ? 'Customize personal signature' : '自定义个人署名';
+
+      const navBtns = document.querySelectorAll('#hdr-nav-seg button');
+      if (navBtns[0]) navBtns[0].textContent = en ? 'Timeline' : '时间总览';
+      if (navBtns[1]) navBtns[1].textContent = en ? 'Library' : '全知识库';
+
+      const focusBtn = document.getElementById('hdr-focus-btn');
+      if (focusBtn) focusBtn.textContent = en ? 'Focus →' : '当前关注 →';
+      const mFocusBtn = document.getElementById('m-focus-btn');
+      if (mFocusBtn) mFocusBtn.title = en ? 'Current Focus' : '当前关注';
+      const archBtn = document.getElementById('btn-open-archive');
+      if (archBtn) archBtn.textContent = en ? '+ Archive' : '+ 归档文档';
+
+      const legN = document.getElementById('leg-notes');
+      const legT = document.getElementById('leg-top');
+      const legS = document.getElementById('leg-sig');
+      if (legN) legN.textContent = en ? '■ Notes L0–L3 (height = depth)' : '■ 个人 L0–L3（柱高=层级）';
+      if (legT) legT.textContent = en ? '● Landmarks (Top 5%)' : '● 核心作品（Top 5%）';
+      if (legS) legS.textContent = en ? '| Signals' : '| 采集';
+
+      document.querySelectorAll('[data-range="1y"]').forEach(b => { b.textContent = en ? 'Last 1Y' : '近 1 年'; });
+      document.querySelectorAll('[data-range="all"]').forEach(b => { b.textContent = en ? 'All' : '全部'; });
+      document.querySelectorAll('[data-depth="all"]').forEach(b => { b.textContent = en ? 'All' : '全部'; });
+      document.querySelectorAll('[data-sort="time"]').forEach(b => { b.textContent = en ? 'Time ↓' : '时间 ↓'; });
+      document.querySelectorAll('[data-sort="depth"]').forEach(b => { b.textContent = en ? 'Depth' : '内化度'; });
+      document.querySelectorAll('[data-sort="activity"]').forEach(b => { b.textContent = en ? 'Activity' : '活跃度'; });
+      document.querySelectorAll('[data-scope="all"], [data-src="all"]').forEach(b => { b.textContent = en ? 'All' : '全部'; });
+      document.querySelectorAll('[data-scope="personal"], [data-src="personal"]').forEach(b => { b.textContent = en ? 'Personal' : '个人'; });
+      document.querySelectorAll('[data-src="signal"]').forEach(b => { b.textContent = en ? 'Signals' : '采集'; });
+      document.querySelectorAll('[data-lvl="all"]').forEach(b => { b.textContent = en ? 'All Depths' : '全层级'; });
+
+      const backSpan = document.querySelector('#tl-drill-wrap .back-btn span');
+      if (backSpan) backSpan.textContent = en ? 'Timeline' : '时间总览';
+
+      const qDesktop = document.getElementById('lib-q');
+      const qMobile = document.getElementById('lib-q-m');
+      if (qDesktop) qDesktop.placeholder = en ? 'Search…' : '搜索…';
+      if (qMobile) qMobile.placeholder = en ? 'Search titles, tags, prose…' : '搜索标题、标签、正文…';
+
+      const closeRd = document.querySelector('#drawer .drawer-bar .btn-quiet');
+      if (closeRd) closeRd.textContent = en ? '✕ Close' : '✕ 关闭';
+      const fullRd = document.getElementById('rd-full');
+      if (fullRd) fullRd.textContent = en ? '⤢ Wide' : '⤢ 宽屏';
+      const editRd = document.getElementById('rd-edit');
+      if (editRd) editRd.textContent = en ? 'Edit ↗' : '编辑 ↗';
+
+      // Archive & Guided Sandbox Modal
+      const mh = document.getElementById('arch-modal-heading');
+      if (mh) mh.textContent = en ? 'Archive Note' : '归档文档入库';
+      const sbB = document.getElementById('arch-sandbox-badge');
+      if (sbB) sbB.textContent = en ? 'Interactive Browser Sandbox' : '浏览器体验沙盒';
+      const tc = document.getElementById('arch-tab-btn-compose');
+      const tp = document.getElementById('arch-tab-btn-path');
+      const tu = document.querySelector('#arch-tab-seg [data-atab="upload"]');
+      const tf = document.querySelector('#arch-tab-seg [data-atab="flomo"]');
+      if (tc) tc.textContent = en ? 'Guided Draft' : '引导试写';
+      if (tp) tp.textContent = en ? 'Local Path' : '本地路径';
+      if (tu) tu.textContent = en ? 'Drop .md' : '拖入 .md';
+      if (tf) tf.textContent = en ? 'Quick Memo' : '写闪念';
+
+      const cLbl = document.getElementById('arch-compose-lbl');
+      if (cLbl) cLbl.textContent = en
+        ? 'Write or load a sample Markdown note (live auto-tagging & L0–L3 depth inference)'
+        : '输入或一键填入模拟笔记（实时体验自动分类与 L0–L3 判定）';
+      const pp = document.getElementById('btn-preset-practice');
+      const pt = document.getElementById('btn-preset-thought');
+      const pr = document.getElementById('btn-preset-reading');
+      const pf = document.getElementById('btn-preset-flomo');
+      if (pp) pp.textContent = en ? 'Sample: Project Postmortem (L3)' : '填入示例：项目复盘 (L3)';
+      if (pt) pt.textContent = en ? 'Sample: Mental Model (L2)' : '填入示例：个人洞察 (L2)';
+      if (pr) pr.textContent = en ? 'Sample: Book Synthesis (L1)' : '填入示例：读书拆解 (L1)';
+      if (pf) pf.textContent = en ? 'Load sample memo' : '填入示例闪念';
+
+      const cTa = document.getElementById('arch-compose-text');
+      if (cTa) cTa.placeholder = en
+        ? '# Note Title\n\nPaste or draft a few paragraphs — domain, tags, and L0–L3 synthesis depth are inferred automatically and plotted onto the timeline…'
+        : '# 输入笔记标题\n\n直接粘贴或写下几段思考，系统会自动识别归属主域、二级标签与内化层级并插入时间轴…';
+      const fLbl = document.getElementById('arch-flomo-lbl');
+      if (fLbl) fLbl.textContent = en
+        ? 'Append to bottom Quick Memos stream (⌘+Enter to submit)'
+        : '写进底部 Flomo 随手记轨（按 ⌘+Enter 提交）';
+      const fTa = document.getElementById('arch-flomo-text');
+      if (fTa) fTa.placeholder = en
+        ? 'Jot a fleeting observation, design insight, or quick reflection…'
+        : '写几句随想、日常观察或短复盘…';
+      const ftCap = document.getElementById('arch-ftag-caption');
+      if (ftCap) ftCap.textContent = en ? 'Tag:' : '标签：';
+      const fBtns = document.querySelectorAll('#arch-flomo-tag-seg button');
+      if (fBtns.length >= 4) {
+        fBtns[0].textContent = en ? 'Auto' : '机器自动';
+        fBtns[1].dataset.ftag = en ? 'Reflection' : '思考复盘';
+        fBtns[1].textContent = en ? '#Reflection' : '#思考复盘';
+        fBtns[2].dataset.ftag = en ? 'Reading' : '阅读摘录';
+        fBtns[2].textContent = en ? '#Reading' : '#阅读摘录';
+        fBtns[3].dataset.ftag = en ? 'Daily' : '日常记录';
+        fBtns[3].textContent = en ? '#Daily' : '#日常记录';
+      }
+
+      const dLbl = document.getElementById('arch-dest-lbl');
+      if (dLbl) dLbl.textContent = en ? 'Destination' : '归档去向';
+      const dAuto = document.querySelector('#arch-dest-seg [data-adest="auto"]');
+      const dFl = document.querySelector('#arch-dest-seg [data-adest="flomo"]');
+      if (dAuto) dAuto.textContent = en ? 'Auto-Route to Domain' : '自动归入主域';
+      if (dFl) dFl.textContent = en ? 'Quick Memos' : '存入随手记';
+
+      const sbHint = document.getElementById('arch-sandbox-hint');
+      if (sbHint) sbHint.textContent = en
+        ? 'Stored locally in your browser only — zero server upload'
+        : '仅保存在当前浏览器本地，不会上传服务器';
+      const clrBtn = document.getElementById('btn-clear-sandbox');
+      if (clrBtn) clrBtn.textContent = en ? 'Reset Sandbox Entries' : '重置试写记录';
+      const upTop = document.getElementById('arch-up-top-lbl');
+      if (upTop) upTop.textContent = en
+        ? 'Select or drag-and-drop .md files from your computer (batch supported)'
+        : '选择或拖入你电脑上的 .md 文件（支持多选批量试导）';
+      const upLbl = document.getElementById('arch-upload-lbl');
+      if (upLbl && (!state.droppedFiles || !state.droppedFiles.length)) {
+        upLbl.textContent = en ? 'Click to choose or drop .md files here' : '点击选择或将 .md 文件拖拽到此处';
+      }
+      const closeModalBtns = document.querySelectorAll('#archive-modal .btn-quiet');
+      const bottomClose = closeModalBtns[closeModalBtns.length - 1];
+      if (bottomClose && bottomClose.textContent !== '✕') {
+        bottomClose.textContent = en ? 'Close' : '关闭';
+      }
+      updateArchRuleCopy();
+    }
+
+    function toggleLang() {
+      state.lang = isEn() ? 'zh' : 'en';
+      localStorage.setItem('kb-lang', state.lang);
+      // If compose textarea currently holds one of the unmodified demo presets, flip it to the new language too
+      const cTa = document.getElementById('arch-compose-text');
+      if (cTa) {
+        const cur = cTa.value.trim();
+        for (const k of ['practice', 'thought', 'reading']) {
+          if (cur === DEMO_PRESETS_EN[k] || cur === DEMO_PRESETS_ZH[k]) {
+            cTa.value = (isEn() ? DEMO_PRESETS_EN : DEMO_PRESETS_ZH)[k];
+            break;
+          }
+        }
+      }
+      applyStaticLang();
+      updateBrowserTabTitle();
+      renderHeaderMeta();
+      if (!document.getElementById('drawer').classList.contains('hidden') && document.getElementById('drawer').classList.contains('open') && state.curDocId) {
+        openItem(state.curDocId, state.navIds);
+      }
+      if (state.view === 'library') renderLibrary();
+      else renderTimelineView();
+    }
 
     function esc(s) {
       return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1082,14 +1307,15 @@
     function updateBrowserTabTitle() {
       const bEl = document.getElementById('brand-label');
       if (bEl) bEl.textContent = personalName;
+      const en = isEn();
       if (state.view === 'library') {
-        document.title = `${personalName} · 全知识库`;
+        document.title = `${personalName} · ${en ? 'Library' : '全知识库'}`;
       } else if (state.drillRoot) {
         const rIdx = ROOTS.findIndex(r => r.id === state.drillRoot);
         const root = ROOTS[rIdx];
-        document.title = root ? `${personalName} · 0${rIdx + 1} ${root.name}` : personalName;
+        document.title = root ? `${personalName} · 0${rIdx + 1} ${tTag(root)}` : personalName;
       } else {
-        document.title = `${personalName} · 时间总览`;
+        document.title = `${personalName} · ${en ? 'Timeline' : '时间总览'}`;
       }
     }
 
@@ -1200,9 +1426,10 @@
     }
 
     function renderHeaderMeta() {
-      const parts = [`${OV.notes.length} 篇`];
-      if (OV.signals.length > 0) parts.push(`${OV.signals.length.toLocaleString()} 采集`);
-      if (OV.flomo.length > 0) parts.push(`${OV.flomo.length} 挂历`);
+      const en = isEn();
+      const parts = [en ? `${OV.notes.length} notes` : `${OV.notes.length} 篇`];
+      if (OV.signals.length > 0) parts.push(en ? `${OV.signals.length.toLocaleString()} signals` : `${OV.signals.length.toLocaleString()} 采集`);
+      if (OV.flomo.length > 0) parts.push(en ? `${OV.flomo.length} memos` : `${OV.flomo.length} 挂历`);
       document.getElementById('hdr-counts').textContent = parts.join(' · ');
       if (!OV.hasUserQuestions) {
         document.getElementById('hdr-focus-btn').classList.add('hidden');
@@ -1210,7 +1437,9 @@
       }
       const toggleDemoBtn = document.getElementById('btn-toggle-demo-data');
       if (toggleDemoBtn) {
-        toggleDemoBtn.textContent = state.hideBuiltInDemo ? '恢复内置模拟数据' : '隐藏内置模拟数据';
+        toggleDemoBtn.textContent = state.hideBuiltInDemo
+          ? (en ? 'Restore Demo Data' : '恢复内置模拟数据')
+          : (en ? 'Hide Built-in Demo Data' : '隐藏内置模拟数据');
       }
     }
 
@@ -1218,12 +1447,14 @@
     function computeAdaptiveCalendar(xScale) {
       const [d0, d1] = xScale.domain();
       const spanDays = Math.max(1, (d1 - d0) / 86400000);
-      let unitLabel = '按月字数';
+      const en = isEn();
+      const MO_EN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      let unitLabel = en ? 'Volume / mo' : '按月字数';
       const bins = [];
       const gridCols = [];
 
       if (spanDays > 620) {
-        unitLabel = '按季字数';
+        unitLabel = en ? 'Volume / qtr' : '按季字数';
         const yStart = d0.getFullYear(), yEnd = d1.getFullYear();
         for (let y = yStart; y <= yEnd; y++) {
           const ys = new Date(y, 0, 1), ye = new Date(y + 1, 0, 1);
@@ -1243,14 +1474,14 @@
           }
         }
       } else if (spanDays > 95) {
-        unitLabel = '按月字数';
+        unitLabel = en ? 'Volume / mo' : '按月字数';
         let cur = new Date(d0.getFullYear(), d0.getMonth(), 1);
         let idx = 0;
         while (cur < d1) {
           const nxt = new Date(cur.getFullYear(), cur.getMonth() + 1, 1);
           const m = cur.getMonth() + 1;
           const mm = String(m).padStart(2, '0');
-          const lbl = (idx === 0 || m === 1) ? `${String(cur.getFullYear()).slice(2)}.${mm}` : `${m}月`;
+          const lbl = (idx === 0 || m === 1) ? `${String(cur.getFullYear()).slice(2)}.${mm}` : (en ? MO_EN[m - 1] : `${m}月`);
           const cs = cur < d0 ? d0 : cur, ce = nxt > d1 ? d1 : nxt;
           const colW = xScale(ce) - xScale(cs);
           if (colW >= 26) {
@@ -1266,7 +1497,7 @@
           idx++;
         }
       } else {
-        unitLabel = '按周字数';
+        unitLabel = en ? 'Volume / wk' : '按周字数';
         const ticks = d3.timeMonday.range(d3.timeMonday.floor(d0), d3.timeDay.offset(d1, 7));
         for (let i = 0; i < ticks.length - 1; i++) {
           const ws = ticks[i], we = ticks[i + 1];
@@ -1278,7 +1509,7 @@
             gridCols.push({ xLine: xScale(ws), showLine: ws > d0, xMid: (xScale(cs) + xScale(ce)) / 2, lbl });
           }
           bins.push({
-            t0: ws, t1: we, key: `${ws.getFullYear()}-${ws.getMonth() + 1}.${ws.getDate()}周`,
+            t0: ws, t1: we, key: en ? `Wk of ${ws.getFullYear()}-${ws.getMonth() + 1}.${ws.getDate()}` : `${ws.getFullYear()}-${ws.getMonth() + 1}.${ws.getDate()}周`,
             xMid: xScale(new Date((cs.getTime() + ce.getTime()) / 2)),
             w: Math.max(5, Math.min(18, colW * 0.32)),
             chars: 0, count: 0
@@ -1351,7 +1582,7 @@
       const W = Math.max(520, mountNode.clientWidth || 960);
       const availH = cardNode ? (cardNode.clientHeight - 68) : 640;
       const H = Math.max(560, Math.min(760, availH));
-      const L = 160, R = 14;
+      const L = isEn() ? 186 : 160, R = 14;
 
       const mount = d3.select(mountNode);
       mount.selectAll('*').remove();
@@ -1390,8 +1621,8 @@
       const crossText = crossBadge.append('text')
         .attr('y', H - 12).attr('text-anchor', 'middle').attr('font-size', 12).attr('font-weight', 500).attr('fill', '#ffffff');
 
-      // Track 0: 沉淀密度 (14px title, 12px unit)
-      gStaticLabels.append('text').attr('x', 2).attr('y', yDenBase - 18).attr('font-size', 14).attr('font-weight', 500).attr('fill', 'var(--ink)').text('沉淀密度');
+      // Track 0: Output Density (14px title, 12px unit)
+      gStaticLabels.append('text').attr('x', 2).attr('y', yDenBase - 18).attr('font-size', 14).attr('font-weight', 500).attr('fill', 'var(--ink)').text(isEn() ? 'Output Density' : '沉淀密度');
       const denUnitTxt = gStaticLabels.append('text').attr('x', 2).attr('y', yDenBase + 1).attr('font-size', 12).attr('fill', 'var(--muted)');
       gStaticLabels.append('line').attr('x1', L).attr('y1', yDenBase).attr('x2', W - R).attr('y2', yDenBase).attr('stroke', 'var(--line)');
 
@@ -1401,14 +1632,14 @@
         const yMid = trackStart + idx * trackStep;
         const hdrG = gStaticLabels.append('g').style('cursor', 'pointer').on('click', () => openDrill(r.id));
         hdrG.append('rect').attr('x', 0).attr('y', yMid - 30).attr('width', L - 6).attr('height', 60).attr('rx', 6).attr('fill', 'transparent');
-        hdrG.append('text').attr('x', 2).attr('y', yMid - 7).attr('font-size', 14).attr('font-weight', 500).attr('fill', 'var(--ink)').text(`${codes[idx]} ${r.name} ▸`);
+        hdrG.append('text').attr('x', 2).attr('y', yMid - 7).attr('font-size', 14).attr('font-weight', 500).attr('fill', 'var(--ink)').text(`${codes[idx]} ${tTag(r)} ▸`);
         domCntTexts.push(hdrG.append('text').attr('x', 2).attr('y', yMid + 12).attr('font-size', 12).attr('fill', 'var(--muted)'));
         gStaticLabels.append('line').attr('x1', L).attr('y1', yMid).attr('x2', W - R).attr('y2', yMid).attr('stroke', 'var(--line)');
       });
 
       const yFl = trackStart + 5 * trackStep;
       const flHdr = gStaticLabels.append('g').style('cursor', 'pointer').on('click', () => { switchView('library'); selectLibNode('flomo'); });
-      flHdr.append('text').attr('x', 2).attr('y', yFl - 7).attr('font-size', 14).attr('font-weight', 500).attr('fill', 'var(--ink)').text('Flomo 随手记 ▸');
+      flHdr.append('text').attr('x', 2).attr('y', yFl - 7).attr('font-size', 14).attr('font-weight', 500).attr('fill', 'var(--ink)').text(isEn() ? 'Quick Memos ▸' : 'Flomo 随手记 ▸');
       const flCntTxt = flHdr.append('text').attr('x', 2).attr('y', yFl + 12).attr('font-size', 12).attr('fill', 'var(--muted)');
       gStaticLabels.append('line').attr('x1', L).attr('y1', yFl).attr('x2', W - R).attr('y2', yFl).attr('stroke', 'var(--line)');
 
@@ -1424,7 +1655,9 @@
         const zBtn = document.getElementById('tl-zoom-reset');
         if (state.homeZoomTransform.k > 1.03) {
           zBtn.classList.remove('hidden');
-          zBtn.textContent = `↺ 重置缩放 (${fmtYM(d0)}–${fmtYM(d1)})`;
+          zBtn.textContent = isEn()
+            ? `↺ Reset Zoom (${fmtYM(d0)}–${fmtYM(d1)})`
+            : `↺ 重置缩放 (${fmtYM(d0)}–${fmtYM(d1)})`;
         } else {
           zBtn.classList.add('hidden');
         }
@@ -1464,7 +1697,9 @@
               .call(homeZoomBehavior.transform, d3.zoomIdentity.translate(tx, 0).scale(k));
           })
           .selectAll('title').data(d => [d]).join('title')
-          .text(d => `${d.key} · ${d.count} 条记录 · ${(d.chars / 1000).toFixed(1)}k 字（点击聚焦该时段）`);
+          .text(d => isEn()
+            ? `${d.key} · ${d.count} entries (click to zoom)`
+            : `${d.key} · ${d.count} 条记录 · ${(d.chars / 1000).toFixed(1)}k 字（点击聚焦该时段）`);
 
         ROOTS.forEach((r, idx) => {
           const yMid = trackStart + idx * trackStep;
@@ -1498,7 +1733,7 @@
             .attr('fill-opacity', 0.76)
             .style('cursor', 'pointer')
             .on('click', (ev, d) => { ev.stopPropagation(); openItem(d.id, [d.id]); })
-            .append('title').text(d => `${d.date} · ${d.title}`);
+            .append('title').text(d => `${d.date} · ${tTitle(d)}`);
 
           const spread = spreadD3Positions(visP, xCur, 3.2, L + 2, W - R - 2);
           const pG = layer.selectAll('g.p-bar')
@@ -1517,7 +1752,7 @@
             .attr('rx', 1)
             .attr('fill', col)
             .attr('fill-opacity', d => (d.n.depth === 'L0' || d.n.depth === 'L1') ? 0.64 : 0.95)
-            .append('title').text(d => `[${d.n.depth} · 活跃 ${d.n.activity}] ${d.n.title} (${d.n.date})`);
+            .append('title').text(d => `[${d.n.depth} · ${isEn() ? 'Act' : '活跃'} ${d.n.activity}] ${tTitle(d.n)} (${d.n.date})`);
 
           pG.filter(d => LANDMARK_IDS.has(d.n.id))
             .append('circle')
@@ -1530,7 +1765,9 @@
         gFlLayer.selectAll('*').remove();
         const visFl = OV.flomo.filter(f => f._dt >= d0 && f._dt <= d1);
         const visFlNotes = (OV.flomoNotes || []).filter(fn => fn._dt >= d0 && fn._dt <= d1);
-        flCntTxt.text(visFlNotes.length ? `${visFlNotes.length} 篇 · ${visFl.length} 条` : `${visFl.length} 条`);
+        flCntTxt.text(isEn()
+          ? (visFlNotes.length ? `${visFlNotes.length} notes · ${visFl.length} memos` : `${visFl.length} memos`)
+          : (visFlNotes.length ? `${visFlNotes.length} 篇 · ${visFl.length} 条` : `${visFl.length} 条`));
 
         gFlLayer.selectAll('rect.fl-tick')
           .data(visFl, d => d.id)
@@ -1545,7 +1782,7 @@
           .attr('fill-opacity', 0.82)
           .style('cursor', 'pointer')
           .on('click', () => openDoc('atlas-inbox-flomo'))
-          .append('title').text(d => `${d.date} #${d.tag} ${d.excerpt}`);
+          .append('title').text(d => `${d.date} #${tMemoTag(d)} ${tMemoExcerpt(d)}`);
 
         gFlLayer.selectAll('rect.fl-note')
           .data(visFlNotes, d => d.id)
@@ -1559,7 +1796,7 @@
           .attr('fill', 'var(--blue)')
           .style('cursor', 'pointer')
           .on('click', (ev, d) => { ev.stopPropagation(); openItem(d.id, [d.id]); })
-          .append('title').text(d => `[随手记] ${d.date} ${d.title}`);
+          .append('title').text(d => `[${isEn() ? 'Memo' : '随手记'}] ${d.date} ${tTitle(d)}`);
       }
 
       homeZoomBehavior = d3.zoom()
@@ -1622,7 +1859,7 @@
         denSvg += `<text x="${g.xMid.toFixed(1)}" y="39" text-anchor="middle" font-size="12" fill="var(--muted)">${esc(g.lbl)}</text>`;
       });
       denSvg += `</svg>`;
-      html += `<div class="m-track-box"><div class="m-track-hdr"><span class="m-track-name">沉淀密度</span><span class="m-track-cnt">${unitLabel}</span></div>${denSvg}</div>`;
+      html += `<div class="m-track-box"><div class="m-track-hdr"><span class="m-track-name">${isEn() ? 'Output Density' : '沉淀密度'}</span><span class="m-track-cnt">${unitLabel}</span></div>${denSvg}</div>`;
 
       const codes = ROOTS.map((r, i) => r.code || String(i + 1).padStart(2, '0'));
       ROOTS.forEach((r, idx) => {
@@ -1645,7 +1882,7 @@
         });
         tSvg += `</svg>`;
         html += `<div class="m-track-box clickable" onclick="openDrill('${r.id}')">
-          <div class="m-track-hdr"><span class="m-track-name">${codes[idx]} ${esc(r.name)} ▸</span><span class="m-track-cnt">${visP.length} / ${visS.length}</span></div>
+          <div class="m-track-hdr"><span class="m-track-name">${codes[idx]} ${esc(tTag(r))} ▸</span><span class="m-track-cnt">${visP.length} / ${visS.length}</span></div>
           ${tSvg}
         </div>`;
       });
@@ -1663,7 +1900,7 @@
       }
       flSvg += `</svg>`;
       html += `<div class="m-track-box clickable" onclick="switchView('library');selectLibNode('flomo');">
-        <div class="m-track-hdr"><span class="m-track-name">Flomo 随手记</span><span class="m-track-cnt">${visFl.length} 条</span></div>
+        <div class="m-track-hdr"><span class="m-track-name">${isEn() ? 'Quick Memos' : 'Flomo 随手记'}</span><span class="m-track-cnt">${isEn() ? visFl.length + ' memos' : visFl.length + ' 条'}</span></div>
         ${flSvg}
       </div>`;
 
@@ -1679,15 +1916,17 @@
     function showHoverPop(id, clientX, clientY) {
       const it = ITEM_MAP.get(id);
       if (!it) return;
-      const tagNames = (it.tag_ids || []).map(tid => TAG_BY_ID.get(tid)?.name).filter(Boolean).join(' · ');
+      const en = isEn();
+      const tagNames = (it.tag_ids || []).map(tid => tTag(tid)).filter(Boolean).join(' · ');
       const badge = it.kind === 'personal'
-        ? `<span class="pill pill-p">个人 · ${esc(it.depth)} · 活跃 ${it.activity || 1}</span>`
-        : `<span class="pill">采集 · ${esc(it.channel)}</span>`;
+        ? `<span class="pill pill-p">${en ? 'Personal' : '个人'} · ${esc(it.depth)} · ${en ? 'Act' : '活跃'} ${it.activity || 1}</span>`
+        : `<span class="pill">${en ? 'Signal' : '采集'} · ${esc(tChannel(it))}</span>`;
+      const ex = tExcerpt(it);
       popEl.innerHTML = `
         <div class="hover-pop-top">${badge}<span>${esc(it.date || '')}</span></div>
-        <div class="hover-pop-title">${esc(it.title)}</div>
+        <div class="hover-pop-title">${esc(tTitle(it))}</div>
         ${tagNames ? `<div class="hover-pop-tags">${esc(tagNames)}</div>` : ''}
-        ${it.excerpt ? `<div class="hover-pop-ex">${esc(it.excerpt)}</div>` : ''}
+        ${ex ? `<div class="hover-pop-ex">${esc(ex)}</div>` : ''}
       `;
       popEl.classList.remove('hidden');
       positionHoverPop(clientX, clientY);
@@ -1774,7 +2013,7 @@
       const root = ROOTS[rIdx] || ROOTS[0];
       const code = '0' + (rIdx + 1);
       const col = DOMAIN_COLORS[rIdx] || '#1e3a5f';
-      document.getElementById('drill-title').textContent = `${code} ${root.name}`;
+      document.getElementById('drill-title').textContent = `${code} ${tTag(root)}`;
 
       const childTags = TAGS.filter(t => t.depth === 2 && t.parent_id === root.id);
       if (state.drillTag && TAG_BY_ID.get(state.drillTag)?.parent_id !== root.id) {
@@ -1782,13 +2021,12 @@
       }
 
       const stage = document.getElementById('drill-stage-card');
-      const codes = ROOTS.map((r, i) => r.code || String(i + 1).padStart(2, '0'));
       const refHtml = `<div class="ref-strip desktop-flex" style="width:100%;">` +
         ROOTS.map((r, i) => {
           const cnt = OV.notes.filter(n => n.rootTid === r.id).length;
-          return `<button class="ref-pill ${r.id === root.id ? 'active' : ''}" onclick="openDrill('${r.id}')">${codes[i]} ${esc(r.name.slice(0, 2))} (${cnt})</button>`;
+          return `<button class="ref-pill ${r.id === root.id ? 'active' : ''}" onclick="openDrill('${r.id}')">${esc(tRootShort(r, i))} (${cnt})</button>`;
         }).join('') +
-        `<button class="ref-pill" onclick="switchView('library');selectLibNode('flomo');">随手记 (${OV.flomo.length})</button></div>`;
+        `<button class="ref-pill" onclick="switchView('library');selectLibNode('flomo');">${isEn() ? 'Memos' : '随手记'} (${OV.flomo.length})</button></div>`;
 
       stage.innerHTML = refHtml + `<div id="drill-d3-mount" style="flex:1;display:flex;align-items:center;width:100%;min-height:320px;"></div>`;
 
@@ -1806,7 +2044,7 @@
       const H = isMobile ? (childTags.length * 58 + 36) : Math.max(460, Math.min(680, availH));
       const topPad = isMobile ? 8 : 16;
       const rowH = Math.floor((H - topPad - 32) / Math.max(1, childTags.length));
-      const L = isMobile ? 102 : 136;
+      const L = isMobile ? (isEn() ? 110 : 102) : (isEn() ? 142 : 136);
       const R = isMobile ? 6 : 14;
 
       const baseDom = getBaseTimeDomain();
@@ -1848,7 +2086,7 @@
           .attr('x', isMobile ? 8 : 12).attr('y', yMid - 7)
           .attr('font-size', isMobile ? 13 : 14).attr('font-weight', 500)
           .attr('fill', on ? 'var(--blue)' : 'var(--ink)')
-          .text(tg.name);
+          .text(tTag(tg));
         cntTexts.push(lblG.append('text')
           .attr('x', isMobile ? 8 : 12).attr('y', yMid + 12)
           .attr('font-size', 12));
@@ -1990,7 +2228,7 @@
     function renderDrillList() {
       const targetTid = state.drillTag || state.drillRoot;
       const targetTag = TAG_BY_ID.get(targetTid);
-      document.getElementById('drill-list-title').textContent = targetTag ? targetTag.name : '';
+      document.getElementById('drill-list-title').textContent = targetTag ? tTag(targetTag) : '';
 
       const zReset = document.getElementById('drill-zoom-reset');
       if (state.drillZoomDomain) {
@@ -2023,14 +2261,14 @@
           onmouseenter="setLinkedChartHighlight('${it.id}')"
           onmouseleave="setLinkedChartHighlight(null)"
           onclick="openItem('${it.id}', ${JSON.stringify(navIds).replace(/"/g, '&quot;')})">
-          <div class="stream-item-title">${esc(it.title)}</div>
+          <div class="stream-item-title">${esc(tTitle(it))}</div>
           <div class="stream-item-meta">
             <span class="${it.kind === 'personal' ? 'dot-p' : 'dot-s'}"></span>
-            <span>${it.kind === 'personal' ? `${esc(it.depth)} · 活跃 ${it.activity || 1}` : `采集 · ${esc(it.channel)}`}</span>
+            <span>${it.kind === 'personal' ? `${esc(it.depth)} · ${isEn() ? 'Act' : '活跃'} ${it.activity || 1}` : `${isEn() ? 'Signal' : '采集'} · ${esc(tChannel(it))}`}</span>
             ${it.date ? `<span>· ${esc(it.date.slice(0, 7))}</span>` : ''}
           </div>
         </button>
-      `).join('') || `<div style="padding:20px 4px;color:var(--muted);font-size:var(--fs-sm);">当前时段与筛选无记录</div>`;
+      `).join('') || `<div style="padding:20px 4px;color:var(--muted);font-size:var(--fs-sm);">${isEn() ? 'No entries match current filters' : '当前时段与筛选无记录'}</div>`;
     }
 
     /* ================= VIEW 2: 全知识库 (Uniform 148px Fixed-Height Grid Cards) ================= */
@@ -2068,66 +2306,66 @@
 
     function renderLibrary() {
       syncControlPills();
+      const en = isEn();
       const codes = ROOTS.map((r, i) => r.code || String(i + 1).padStart(2, '0'));
 
       let treeHtml = `<button class="tree-row ${state.libNode === 'all' ? 'active' : ''}" onclick="selectLibNode('all')">
-        <span>全部</span><span class="tree-cnt">${ITEMS.length.toLocaleString()}</span>
+        <span>${en ? 'All Domains' : '全部'}</span><span class="tree-cnt">${ITEMS.length.toLocaleString()}</span>
       </button>`;
       ROOTS.forEach((r, idx) => {
         const cnt = MEMBERS.get(r.id)?.size || 0;
         treeHtml += `<button class="tree-row ${state.libNode === r.id ? 'active' : ''}" onclick="selectLibNode('${r.id}')">
-          <span>${codes[idx]} ${esc(r.name)}</span><span class="tree-cnt">${cnt}</span>
+          <span>${codes[idx]} ${esc(tTag(r))}</span><span class="tree-cnt">${cnt}</span>
         </button>`;
         const children = TAGS.filter(t => t.depth === 2 && t.parent_id === r.id);
         if (state.libNode === r.id || children.some(c => c.id === state.libNode)) {
           children.forEach(c => {
             const cCnt = MEMBERS.get(c.id)?.size || 0;
             treeHtml += `<button class="tree-row tree-child ${state.libNode === c.id ? 'active' : ''}" onclick="selectLibNode('${c.id}')">
-              <span>${esc(c.name)}</span><span class="tree-cnt">${cCnt}</span>
+              <span>${esc(tTag(c))}</span><span class="tree-cnt">${cCnt}</span>
             </button>`;
           });
         }
       });
       const flTotal = OV.flomo.length + (OV.flomoNotes ? OV.flomoNotes.length : 0);
       treeHtml += `<button class="tree-row ${state.libNode === 'flomo' ? 'active' : ''}" onclick="selectLibNode('flomo')">
-        <span>Flomo 随手记</span><span class="tree-cnt">${flTotal}</span>
+        <span>${en ? 'Quick Memos' : 'Flomo 随手记'}</span><span class="tree-cnt">${flTotal}</span>
       </button>`;
       document.getElementById('lib-tree').innerHTML = treeHtml;
 
-      const shortNames = ROOTS.map((r, i) => `${codes[i]} ${r.name.slice(0, 2)}`);
-      let chipHtml = `<button class="m-chip ${state.libNode === 'all' ? 'active' : ''}" onclick="selectLibNode('all')">全部</button>`;
+      let chipHtml = `<button class="m-chip ${state.libNode === 'all' ? 'active' : ''}" onclick="selectLibNode('all')">${en ? 'All' : '全部'}</button>`;
       ROOTS.forEach((r, idx) => {
         const activeRoot = state.libNode === r.id || TAG_BY_ID.get(state.libNode)?.parent_id === r.id;
-        chipHtml += `<button class="m-chip ${activeRoot ? 'active' : ''}" onclick="selectLibNode('${r.id}')">${shortNames[idx]}</button>`;
+        chipHtml += `<button class="m-chip ${activeRoot ? 'active' : ''}" onclick="selectLibNode('${r.id}')">${esc(tRootShort(r, idx))}</button>`;
       });
-      chipHtml += `<button class="m-chip ${state.libNode === 'flomo' ? 'active' : ''}" onclick="selectLibNode('flomo')">随手记</button>`;
+      chipHtml += `<button class="m-chip ${state.libNode === 'flomo' ? 'active' : ''}" onclick="selectLibNode('flomo')">${en ? 'Memos' : '随手记'}</button>`;
       document.getElementById('lib-m-chips').innerHTML = chipHtml;
 
       const q = state.libQ.trim().toLowerCase();
 
       if (state.libNode === 'flomo') {
-        const fNotes = (OV.flomoNotes || []).filter(fn => !q || (fn.title + ' ' + (fn.excerpt || '') + ' ' + (fn.tags || []).join(' ')).toLowerCase().includes(q));
-        const fls = OV.flomo.filter(f => !q || (f.date + ' ' + f.tag + ' ' + f.fullText).toLowerCase().includes(q));
+        const fNotes = (OV.flomoNotes || []).filter(fn => !q || (`${fn.title} ${fn.title_en || ''} ${fn.excerpt || ''} ${fn.excerpt_en || ''} ${(fn.tags || []).join(' ')}`).toLowerCase().includes(q));
+        const fls = OV.flomo.filter(f => !q || (`${f.date} ${f.tag} ${f.tag_en || ''} ${f.fullText} ${f.fullText_en || ''}`).toLowerCase().includes(q));
         const fnIds = fNotes.map(x => x.id);
         const fnCards = fNotes.map(fn => `
           <button class="note-card" onclick="openItem('${fn.id}', ${JSON.stringify(fnIds).replace(/"/g, '&quot;')})">
             <div class="note-card-top">
-              <span class="pill pill-p">随手记 · ${esc(fn.depth)}</span><span class="note-card-date">${esc(fn.date)}</span>
+              <span class="pill pill-p">${en ? 'Memo' : '随手记'} · ${esc(fn.depth)}</span><span class="note-card-date">${esc(fn.date)}</span>
             </div>
-            <div class="note-card-title">${esc(fn.title)}</div>
+            <div class="note-card-title">${esc(tTitle(fn))}</div>
             <div class="note-card-meta">flomo/notes</div>
-            <div class="note-card-ex">${esc(fn.excerpt || '')}</div>
+            <div class="note-card-ex">${esc(tExcerpt(fn))}</div>
           </button>
         `).join('');
         const memoCards = fls.slice(0, state.libLimit).map(f => `
           <button class="note-card" onclick="openDoc('atlas-inbox-flomo')">
             <div class="note-card-top">
-              <span class="pill">#${esc(f.tag)}</span><span class="note-card-date">${esc(f.date)}</span>
+              <span class="pill">#${esc(tMemoTag(f))}</span><span class="note-card-date">${esc(f.date)}</span>
             </div>
-            <div class="note-card-ex" style="-webkit-line-clamp:3;">${esc(f.fullText.slice(0, 140))}</div>
+            <div class="note-card-ex" style="-webkit-line-clamp:3;">${esc(tMemoFull(f).slice(0, 160))}</div>
           </button>
         `).join('');
-        document.getElementById('lib-cards').innerHTML = (fnCards + memoCards) || `<div style="grid-column:1/-1;padding:32px;text-align:center;color:var(--muted);">无匹配记录</div>`;
+        document.getElementById('lib-cards').innerHTML = (fnCards + memoCards) || `<div style="grid-column:1/-1;padding:32px;text-align:center;color:var(--muted);">${en ? 'No matching memos' : '无匹配记录'}</div>`;
         document.getElementById('lib-more').innerHTML = '';
         return;
       }
@@ -2139,7 +2377,8 @@
         if (state.libLvl === 'L23' && !(it.kind === 'personal' && (it.depth === 'L2' || it.depth === 'L3'))) return false;
         if (state.libLvl === 'L3' && !(it.kind === 'personal' && it.depth === 'L3')) return false;
         if (q) {
-          const hay = `${it.title} ${it.excerpt || ''} ${it.channel || ''} ${it.sub || ''} ${(it.tags || []).join(' ')}`.toLowerCase();
+          const enTags = (it.tag_ids || []).map(tid => TAG_BY_ID.get(tid)?.name_en || '').join(' ');
+          const hay = `${it.title} ${it.title_en || ''} ${it.excerpt || ''} ${it.excerpt_en || ''} ${it.channel || ''} ${it.channel_en || ''} ${it.sub || ''} ${(it.tags || []).join(' ')} ${enTags}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -2150,26 +2389,27 @@
       const navIds = shown.map(x => x.id);
 
       document.getElementById('lib-cards').innerHTML = shown.map(it => {
-        const tagNames = (it.tag_ids || []).map(tid => TAG_BY_ID.get(tid)?.name).filter(Boolean).join(' · ');
-        const badge = it.kind === 'personal' ? `个人 · ${it.depth}` : `采集 · ${it.channel}`;
+        const tagNames = (it.tag_ids || []).map(tid => tTag(tid)).filter(Boolean).join(' · ');
+        const badge = it.kind === 'personal' ? `${en ? 'Personal' : '个人'} · ${it.depth}` : `${en ? 'Signal' : '采集'} · ${tChannel(it)}`;
+        const domDisp = tDomain(it);
         const metaLine = it.kind === 'personal'
-          ? `${it.domain} / ${tagNames} · 活跃 ${it.activity || 1}`
-          : `${it.domain} / ${tagNames}`;
+          ? `${domDisp} / ${tagNames} · ${en ? 'Act' : '活跃'} ${it.activity || 1}`
+          : `${domDisp} / ${tagNames}`;
         return `
           <button class="note-card" onclick="openItem('${it.id}', ${JSON.stringify(navIds).replace(/"/g, '&quot;')})">
             <div class="note-card-top">
               <span class="pill ${it.kind === 'personal' ? 'pill-p' : ''}">${esc(badge)}</span>
               <span class="note-card-date">${esc((it.date || '').slice(0, 7))}</span>
             </div>
-            <div class="note-card-title">${esc(it.title)}</div>
+            <div class="note-card-title">${esc(tTitle(it))}</div>
             <div class="note-card-meta">${esc(metaLine)}</div>
-            <div class="note-card-ex">${esc(it.excerpt || '')}</div>
+            <div class="note-card-ex">${esc(tExcerpt(it))}</div>
           </button>
         `;
-      }).join('') || `<div style="grid-column:1/-1;padding:32px;text-align:center;color:var(--muted);">无匹配记录</div>`;
+      }).join('') || `<div style="grid-column:1/-1;padding:32px;text-align:center;color:var(--muted);">${en ? 'No matching entries' : '无匹配记录'}</div>`;
 
       document.getElementById('lib-more').innerHTML = sorted.length > state.libLimit
-        ? `<button class="btn-quiet" onclick="state.libLimit+=48;renderLibrary();">加载更多 (${sorted.length - state.libLimit})</button>`
+        ? `<button class="btn-quiet" onclick="state.libLimit+=48;renderLibrary();">${en ? 'Load More' : '加载更多'} (${sorted.length - state.libLimit})</button>`
         : '';
     }
 
@@ -2229,34 +2469,42 @@
     }
 
     async function probeDesktopApi() {
-      const candidates = ['127.0.0.1', 'localhost'].includes(location.hostname)
-        ? ['', 'http://127.0.0.1:8765']
-        : ['http://127.0.0.1:8765'];
-      for (const base of candidates) {
-        try {
-          const ctrl = new AbortController();
-          const timer = setTimeout(() => ctrl.abort(), 1400);
-          const res = await fetch(`${base}/api/ping`, { cache: 'no-store', signal: ctrl.signal });
-          clearTimeout(timer);
-          if (res.ok) {
-            const data = await res.json();
-            if (data && data.desktop) {
-              API_BASE = base;
-              state.desktopApi = true;
-              updateSyncBtnState(data.sync);
-              return true;
-            }
+      // Only probe localhost desktop API when running on localhost / 127.0.0.1 (avoids browser local-network permission prompts on public GitHub Pages!)
+      if (!['127.0.0.1', 'localhost'].includes(location.hostname)) {
+        state.desktopApi = false;
+        updateSyncBtnState(null);
+        return false;
+      }
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 1400);
+        const res = await fetch('/api/ping', { cache: 'no-store', signal: ctrl.signal });
+        clearTimeout(timer);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.desktop) {
+            API_BASE = '';
+            state.desktopApi = true;
+            updateSyncBtnState(data.sync);
+            return true;
           }
-        } catch (err) {
-          console.info(`Desktop probe skipped for ${base || 'same-origin'}:`, err.message || err);
         }
+      } catch (err) {
+        console.info('Local desktop probe skipped:', err.message || err);
       }
       state.desktopApi = false;
       updateSyncBtnState(null);
       return false;
     }
 
-    const DEMO_PRESETS = {
+    const DEMO_PRESETS_EN = {
+      practice: `# Weekly Plain-Text Review Workflow Postmortem\n\n## 1. Context & Goal\nConsolidate scattered highlights, terminal snippets, and project fieldnotes into one local Markdown repository—eliminating cross-app lock-in.\n\n## 2. Architecture Trade-offs\n\n| Approach | Maintenance Cost | 10-Year Survivability |\n|---|---|---|\n| Proprietary SaaS database | Dependent on vendor pricing & export | Medium |\n| Local Markdown + static D3 compiler | Zero server ops, native Git history | Very High |\n\n## 3. Field Benchmark\nAfter four weeks in daily use, weekly review overhead dropped from 45 minutes to under 5 minutes with full Git diff traceability.`,
+      thought: `# Why Cutting Parallel Side Projects in Half Doubled Shipping Velocity\n\n## Core Observation\nJuggling three side builds simultaneously forced a 30-minute working-memory reload on every context switch.\n\n## Boundary Condition\nEnforcing a strict WIP limit of 1 core build + 1 weekend spike halved end-to-end cycle time. Switch to a secondary task only when blocked on external review.`,
+      reading: `# Book Notes: Thinking in Systems — Stocks, Flows, and Balancing Loops\n\n## Chapter Synthesis\n1. **Stocks act as system memory**: Both cognitive depth and user trust lag daily flow fluctuations; optimizing short-term spikes rarely shifts the stock.\n2. **Balancing loops set hard ceilings**: Every reinforcing growth curve eventually meets an attention or physical bottleneck.`,
+      flomo: `Added explicit boundary conditions and a counter-example to an older note today—turned a vague hunch into a reusable decision rule.`
+    };
+
+    const DEMO_PRESETS_ZH = {
       practice: `# 个人周度回顾自动化工作流实测复盘\n\n## 1. 背景与目标\n把散落在不同位置的阅读摘录、终端命令笔记与灵感汇总到同一套本地 Markdown 目录中，消除跨软件检索成本。\n\n## 2. 方案对比与取舍\n\n| 方案 | 维护成本 | 十年可读性 |\n|---|---|---|\n| 商业云端笔记 | 依赖厂商存续与导出格式 | 中 |\n| 本地纯文本 + 静态时间轴编译 | 零服务器运维，Git 原生备份 | 极高 |\n\n## 3. 实测结论\n连续运行四周后，每周整理耗时从 45 分钟降到 5 分钟以内，且所有历史版本可精确回溯。`,
       thought: `# 为什么减少同时开启的项目数反而提升了交付速度\n\n## 核心观察\n过去总习惯同时推进三个支线想法，结果每次切换上下文都要重新加载半小时背景记忆。\n\n## 适用边界\n把在制品上限（WIP Limit）严格锁死在 1 个主线任务 + 1 个周末微实验后，单个项目的闭环周期缩短了一半以上。只有在等待外部反馈阻塞时才切换到备选任务。`,
       reading: `# 《系统之美》存量、流量与调节回路拆解笔记\n\n## 章节要点梳理\n1. **存量是系统的记忆**：无论是认知积累还是信任口碑，变化都具有明显的滞后性，不能只盯住当天的瞬时流量波动。\n2. **识别增强回路与调节回路**：任何指数增长最终都会遇到物理或注意力上限的调节回路约束。`,
@@ -2264,14 +2512,17 @@
     };
 
     function fillDemoPreset(kind) {
+      const presets = isEn() ? DEMO_PRESETS_EN : DEMO_PRESETS_ZH;
       if (kind === 'flomo') {
         const ta = document.getElementById('arch-flomo-text');
-        if (ta) { ta.value = DEMO_PRESETS.flomo; ta.focus(); }
+        if (ta) { ta.value = presets.flomo; ta.focus(); }
         return;
       }
       const ta = document.getElementById('arch-compose-text');
-      if (ta) { ta.value = DEMO_PRESETS[kind] || DEMO_PRESETS.practice; ta.focus(); }
-      document.getElementById('arch-status').textContent = '已填入模拟草稿，点击下方「自动打标并归入时间轴」即可体验实时分类入轨。';
+      if (ta) { ta.value = presets[kind] || presets.practice; ta.focus(); }
+      document.getElementById('arch-status').textContent = isEn()
+        ? 'Sample draft loaded — click "Auto-Tag & Plot on Timeline" below to watch live classification.'
+        : '已填入模拟草稿，点击下方「自动打标并归入时间轴」即可体验实时分类入轨。';
     }
 
     function renderLiteMarkdown(md) {
@@ -2319,6 +2570,7 @@
       const scored = leaves.map(t => {
         let sc = 0;
         if (low.includes(t.name.toLowerCase())) sc += 4;
+        if (t.name_en && low.includes(t.name_en.toLowerCase())) sc += 4;
         (t.keywords || []).forEach(kw => {
           const k = String(kw).toLowerCase();
           if (k && low.includes(k)) sc += title.toLowerCase().includes(k) ? 2.6 : 1.3;
@@ -2333,18 +2585,21 @@
       const primary = chosen[0];
       const root = TAG_BY_ID.get(primary.parent_id) || ROOTS[0];
       const chars = body.replace(/\s+/g, '').length;
+      const enWords = (body.match(/[A-Za-z0-9_'-]+/g) || []).length;
+      const cjkChars = (body.match(/[\u4e00-\u9fff]/g) || []).length;
+      const effVol = cjkChars + Math.round(enWords * 3.4);
       const headings = (body.match(/^#{1,3}\s+/gm) || []).length;
       const hasStruct = body.includes('|---') || body.includes('```');
 
       let type = 'concept';
-      if (/读书|拆解|章节|《/.test(low)) type = 'reading';
-      else if (/复盘|实测|实验|项目|工作流/.test(low)) type = 'practice';
-      else if (chars < 360 && headings <= 1) type = 'thought';
+      if (/读书|拆解|章节|《|book notes|chapter|synthesis/i.test(low)) type = 'reading';
+      else if (/复盘|实测|实验|项目|工作流|postmortem|benchmark|experiment|workflow/i.test(low)) type = 'practice';
+      else if (effVol < 340 && headings <= 1) type = 'thought';
 
       let depth = 'L1';
-      if (type === 'practice' && (chars >= 260 || hasStruct)) depth = 'L3';
-      else if (chars >= 240 && (headings >= 2 || hasStruct || /边界|取舍|对比|为什么/.test(low))) depth = 'L2';
-      else if (chars < 110) depth = 'L0';
+      if (type === 'practice' && (effVol >= 260 || hasStruct)) depth = 'L3';
+      else if (effVol >= 230 && (headings >= 2 || hasStruct || /边界|取舍|对比|为什么|boundary|trade-off|why /i.test(low))) depth = 'L2';
+      else if (effVol < 110) depth = 'L0';
 
       const dateStr = fmDate || maxDateStr || new Date().toISOString().slice(0, 10);
       return {
@@ -2383,8 +2638,8 @@
       localStorage.setItem('kb-hide-demo-v1', state.hideBuiltInDemo ? '1' : '0');
       refreshAllViewsAfterMutation();
       document.getElementById('arch-status').textContent = state.hideBuiltInDemo
-        ? '已隐藏内置模拟数据，当前时间轴仅展示你在浏览器沙盒中试写或拖入的记录。'
-        : '已恢复内置模拟数据。';
+        ? (isEn() ? 'Built-in demo data hidden — timeline now shows only your own sandbox entries.' : '已隐藏内置模拟数据，当前时间轴仅展示你在浏览器沙盒中试写或拖入的记录。')
+        : (isEn() ? 'Built-in demo dataset restored.' : '已恢复内置模拟数据。');
     }
 
     function clearSandboxEntries() {
@@ -2393,7 +2648,9 @@
       state.hideBuiltInDemo = false;
       localStorage.setItem('kb-hide-demo-v1', '0');
       refreshAllViewsAfterMutation();
-      document.getElementById('arch-status').textContent = '已清空浏览器试写记录并恢复默认模拟样本。';
+      document.getElementById('arch-status').textContent = isEn()
+        ? 'Cleared browser sandbox entries and restored starter demo dataset.'
+        : '已清空浏览器试写记录并恢复默认模拟样本。';
     }
 
     async function openArchiveModal(preferredTab) {
@@ -2430,6 +2687,27 @@
       const tEl = document.getElementById('arch-rule-title');
       const dEl = document.getElementById('arch-rule-desc');
       const btn = document.getElementById('arch-submit-btn');
+      if (!tEl || !dEl || !btn) return;
+      const en = isEn();
+      if (en) {
+        const modeNote = state.desktopApi
+          ? 'and commits to your local Git repository.'
+          : 'and plots it live onto this browser timeline (clone locally & run <code>desktop_server.py</code> to persist to disk).';
+        if (state.archTab === 'flomo') {
+          tEl.textContent = 'Live Quick Memos Stream';
+          dEl.innerHTML = 'Auto-attaches timestamp & tag, updating the bottom <code>Quick Memos</code> track ' + modeNote;
+          btn.textContent = 'Save Quick Memo';
+        } else if (state.archDest === 'flomo') {
+          tEl.textContent = 'Save as Standalone Quick Note';
+          dEl.innerHTML = 'Stores short Markdown entry under Quick Memos ' + modeNote;
+          btn.textContent = 'Save to Quick Memos';
+        } else {
+          tEl.textContent = 'Auto-Tagging & L0–L3 Synthesis Depth';
+          dEl.innerHTML = 'Infers domain, note type (<code>reading / practice / concept / thought</code>), depth (<code>L0–L3</code>), and taxonomy tags ' + modeNote;
+          btn.textContent = 'Auto-Tag & Plot on Timeline';
+        }
+        return;
+      }
       const modeNote = state.desktopApi ? '并写入本地 Git 仓库。' : '并实时插入当前浏览器时间轴（克隆到本地运行 desktop_server.py 即可持久落盘）。';
       if (state.archTab === 'flomo') {
         tEl.textContent = '随手记时间流实时入轨';
@@ -2532,12 +2810,15 @@
       // Pure Browser Guided Sandbox Path (works live on GitHub Pages with zero backend!)
       if (!state.desktopApi) {
         btn.disabled = true;
+        const en = isEn();
         try {
           if (state.archTab === 'flomo') {
             const content = document.getElementById('arch-flomo-text').value.trim();
-            if (!content) { st.textContent = '请先输入一条随手记内容'; btn.disabled = false; return; }
+            if (!content) { st.textContent = en ? 'Please enter a memo first.' : '请先输入一条随手记内容'; btn.disabled = false; return; }
             const chosenTag = state.flomoTag === 'auto'
-              ? (/复盘|判断|项目|实验/.test(content) ? '思考复盘' : (/书|文章|阅读/.test(content) ? '阅读摘录' : '日常记录'))
+              ? (en
+                  ? (/postmortem|decision|experiment|ship|rule/i.test(content) ? 'Reflection' : (/book|paper|article|read/i.test(content) ? 'Reading' : 'Daily'))
+                  : (/复盘|判断|项目|实验/.test(content) ? '思考复盘' : (/书|文章|阅读/.test(content) ? '阅读摘录' : '日常记录')))
               : state.flomoTag;
             const dt = maxDateStr || new Date().toISOString().slice(0, 10);
             const sbFlomo = loadSandboxList('kb-sandbox-flomo-v1');
@@ -2552,7 +2833,9 @@
             saveSandboxList('kb-sandbox-flomo-v1', sbFlomo);
             document.getElementById('arch-flomo-text').value = '';
             refreshAllViewsAfterMutation();
-            st.textContent = `已实时归入底部 Flomo 随手记轨（${dt} · #${chosenTag}）`;
+            st.textContent = en
+              ? `Added live to bottom Quick Memos track (${dt} · #${chosenTag})`
+              : `已实时归入底部 Flomo 随手记轨（${dt} · #${chosenTag}）`;
             btn.disabled = false;
             return;
           }
@@ -2560,12 +2843,12 @@
           const newEntries = [];
           if (state.archTab === 'compose') {
             const md = document.getElementById('arch-compose-text').value.trim();
-            if (!md) { st.textContent = '请先输入或点选上方示例笔记'; btn.disabled = false; return; }
+            if (!md) { st.textContent = en ? 'Enter a draft or pick a sample preset above.' : '请先输入或点选上方示例笔记'; btn.disabled = false; return; }
             newEntries.push(classifyInBrowser(md, 'trial_note.md'));
           } else if (state.archTab === 'upload') {
             const rawFiles = Array.from(state.droppedFiles || document.getElementById('arch-file-input').files || [])
               .filter(f => /\.(md|markdown|txt)$/i.test(f.name));
-            if (!rawFiles.length) { st.textContent = '请选择或拖入至少一个 .md 文件'; btn.disabled = false; return; }
+            if (!rawFiles.length) { st.textContent = en ? 'Please choose or drop at least one .md file.' : '请选择或拖入至少一个 .md 文件'; btn.disabled = false; return; }
             for (const f of rawFiles) {
               const txt = await f.text();
               newEntries.push(classifyInBrowser(txt, f.name));
@@ -2576,7 +2859,11 @@
           saveSandboxList('kb-sandbox-notes-v1', [...newEntries, ...sbNotes]);
           refreshAllViewsAfterMutation();
           const first = newEntries[0];
-          st.textContent = `自动打标完成：归入「${first.domain}」→ ${first.depth} · ${first.type} · ${first.tags.map(t => '#' + t).join(' ')}（已在时间轴生成新刻度柱）`;
+          const dispDom = tDomain(first);
+          const dispTags = (first.tag_ids || []).map(tid => '#' + tTag(tid)).join(' ');
+          st.textContent = en
+            ? `Classified → "${dispDom}" · ${first.depth} · ${first.type} · ${dispTags} (plotted on timeline)`
+            : `自动打标完成：归入「${dispDom}」→ ${first.depth} · ${first.type} · ${dispTags}（已在时间轴生成新刻度柱）`;
           btn.disabled = false;
           setTimeout(() => {
             closeArchiveModal();
@@ -2584,7 +2871,7 @@
           }, 680);
           return;
         } catch (err) {
-          st.textContent = '解析失败：' + err.message;
+          st.textContent = (en ? 'Parse error: ' : '解析失败：') + err.message;
           btn.disabled = false;
           return;
         }
@@ -2667,6 +2954,7 @@
           bodies.docs[sn.id] = {
             title: sn.title,
             crumb: `${sn.domain} / 浏览器沙盒试写`,
+            crumb_en: `${TAG_BY_ID.get(sn.rootTid)?.name_en || sn.domain} / Browser Sandbox`,
             github_url: '',
             chars: sn.chars || 0,
             toc: [],
@@ -2706,9 +2994,10 @@
       const idx = state.navIds.indexOf(id);
       document.getElementById('rd-prev').disabled = idx <= 0;
       document.getElementById('rd-next').disabled = idx < 0 || idx >= state.navIds.length - 1;
-      document.getElementById('rd-content').innerHTML = `<div style="padding:24px 0;color:var(--muted);">加载全文中…</div>`;
+      document.getElementById('rd-content').innerHTML = `<div style="padding:24px 0;color:var(--muted);">${isEn() ? 'Loading entry…' : '加载全文中…'}</div>`;
 
       withBodies(BD => {
+        const en = isEn();
         const doc = BD.docs[id];
         const sig = BD.signals[id];
         const it = ITEM_MAP.get(id);
@@ -2717,10 +3006,15 @@
         const editBtn = document.getElementById('rd-edit');
 
         if (doc) {
-          document.getElementById('rd-crumb').textContent = doc.crumb || '';
+          document.getElementById('rd-crumb').textContent = tDocCrumb(doc);
           const gh = document.getElementById('rd-gh');
-          gh.href = doc.github_url || '#';
-          gh.textContent = 'GitHub 原文 ↗';
+          if (doc.github_url) {
+            gh.classList.remove('hidden');
+            gh.href = doc.github_url;
+            gh.textContent = en ? 'GitHub Source ↗' : 'GitHub 原文 ↗';
+          } else {
+            gh.classList.add('hidden');
+          }
           if (doc.edit_url) {
             editBtn.classList.remove('hidden');
             editBtn.href = doc.edit_url;
@@ -2729,33 +3023,38 @@
           }
 
           const tagPills = it ? (it.tag_ids || []).map(tid => {
-            const tg = TAG_BY_ID.get(tid);
-            return tg ? `<span class="pill">${esc(tg.name)}</span>` : '';
+            const lbl = tTag(tid);
+            return lbl ? `<span class="pill">${esc(lbl)}</span>` : '';
           }).join(' ') : '';
+
+          const countStr = (en && doc.words_en)
+            ? `${doc.words_en.toLocaleString()} words`
+            : `${(doc.chars || 0).toLocaleString()} ${en ? 'chars' : '字'}`;
 
           document.getElementById('rd-head').innerHTML = `
             <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:var(--fs-xs);color:var(--muted);margin-bottom:8px;">
-              ${it ? `<span class="pill pill-p">个人 · ${esc(it.depth)}</span>` : `<span class="pill pill-p">个人维护</span>`}
+              ${it ? `<span class="pill pill-p">${en ? 'Personal' : '个人'} · ${esc(it.depth)}</span>` : `<span class="pill pill-p">${en ? 'Curated' : '个人维护'}</span>`}
               ${it?.date ? `<span>${esc(it.date)}</span>` : ''}
-              <span>${(doc.chars || 0).toLocaleString()} 字</span>
-              ${it?.activity ? `<span>活跃 ${it.activity}</span>` : ''}
+              <span>${countStr}</span>
+              ${it?.activity ? `<span>${en ? 'Act' : '活跃'} ${it.activity}</span>` : ''}
               ${tagPills}
             </div>
-            <h1 class="rd-title">${esc(doc.title)}</h1>
+            <h1 class="rd-title">${esc(tDocTitle(doc, it))}</h1>
           `;
 
-          if (doc.toc && doc.toc.length >= 2) {
+          const activeToc = tDocToc(doc);
+          if (activeToc && activeToc.length >= 2) {
             bodyBox.classList.add('has-toc');
             tocEl.classList.remove('hidden');
-            tocEl.innerHTML = `<div style="font-size:var(--fs-xs);font-weight:600;color:var(--ink);margin-bottom:8px;">目录</div>` +
-              doc.toc.map(t => `<a class="toc-a toc-${t.level}" href="#${esc(t.id)}" onclick="event.preventDefault();document.getElementById('${esc(t.id)}')?.scrollIntoView({behavior:'smooth'});">${esc(t.text)}</a>`).join('');
+            tocEl.innerHTML = `<div style="font-size:var(--fs-xs);font-weight:600;color:var(--ink);margin-bottom:8px;">${en ? 'Contents' : '目录'}</div>` +
+              activeToc.map(t => `<a class="toc-a toc-${t.level}" href="#${esc(t.id)}" onclick="event.preventDefault();document.getElementById('${esc(t.id)}')?.scrollIntoView({behavior:'smooth'});">${esc(t.text)}</a>`).join('');
           } else {
             bodyBox.classList.remove('has-toc');
             tocEl.classList.add('hidden');
           }
 
           const contentEl = document.getElementById('rd-content');
-          contentEl.innerHTML = doc.html;
+          contentEl.innerHTML = tDocHtml(doc);
           bodyBox.scrollTop = 0;
 
           contentEl.querySelectorAll('a.internal-note-link').forEach(a => {
@@ -2781,14 +3080,14 @@
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'copy-code-btn';
-            btn.textContent = '复制';
+            btn.textContent = en ? 'Copy' : '复制';
             btn.addEventListener('click', async () => {
               try {
                 await navigator.clipboard.writeText(pre.innerText);
-                btn.textContent = '已复制 ✓';
-                setTimeout(() => { btn.textContent = '复制'; }, 1600);
+                btn.textContent = en ? 'Copied ✓' : '已复制 ✓';
+                setTimeout(() => { btn.textContent = en ? 'Copy' : '复制'; }, 1600);
               } catch (_) {
-                btn.textContent = '复制失败';
+                btn.textContent = en ? 'Failed' : '复制失败';
               }
             });
             bar.appendChild(btn);
@@ -2814,39 +3113,45 @@
           editBtn.classList.add('hidden');
           bodyBox.classList.remove('has-toc');
           tocEl.classList.add('hidden');
-          document.getElementById('rd-crumb').textContent = `采集 · ${it.channel}`;
+          document.getElementById('rd-crumb').textContent = `${en ? 'Signal' : '采集'} · ${tChannel(it)}`;
           const gh = document.getElementById('rd-gh');
-          gh.href = sig.url || sig.archive_url || '#';
-          gh.textContent = '原始来源 ↗';
+          if (sig.url || sig.archive_url) {
+            gh.classList.remove('hidden');
+            gh.href = sig.url || sig.archive_url;
+            gh.textContent = en ? 'Original Source ↗' : '原始来源 ↗';
+          } else {
+            gh.classList.add('hidden');
+          }
 
           const tagPills = (it.tag_ids || []).map(tid => {
-            const tg = TAG_BY_ID.get(tid);
-            return tg ? `<span class="pill">${esc(tg.name)}</span>` : '';
+            const lbl = tTag(tid);
+            return lbl ? `<span class="pill">${esc(lbl)}</span>` : '';
           }).join(' ');
 
           document.getElementById('rd-head').innerHTML = `
             <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:var(--fs-xs);color:var(--muted);margin-bottom:8px;">
-              <span class="pill">采集 · ${esc(it.channel)}</span>
+              <span class="pill">${en ? 'Signal' : '采集'} · ${esc(tChannel(it))}</span>
               <span>${esc(it.date || '')}</span>
               ${tagPills}
             </div>
-            <h1 class="rd-title">${esc(it.title)}</h1>
+            <h1 class="rd-title">${esc(tTitle(it))}</h1>
           `;
 
-          const evHtml = (sig.evidences || []).map(e => {
-            const tg = TAG_BY_ID.get(e.tag_id);
+          const evList = (en && sig.evidences_en && sig.evidences_en.length) ? sig.evidences_en : (sig.evidences || []);
+          const evHtml = evList.map(e => {
+            const lbl = tTag(e.tag_id) || e.tag_id;
             return `<div class="md-alert">
-              <div class="md-alert-title">${esc(tg ? tg.name : e.tag_id)}</div>
+              <div class="md-alert-title">${esc(lbl)}</div>
               ${e.quote ? `<blockquote><p>${esc(e.quote)}</p></blockquote>` : ''}
               <div style="font-size:var(--fs-sm);margin-top:6px;">${esc(e.reason)}</div>
             </div>`;
           }).join('');
 
           document.getElementById('rd-content').innerHTML = `
-            ${evHtml || '<p>无原文摘录。</p>'}
+            ${evHtml || `<p>${en ? 'No highlight excerpt attached.' : '无原文摘录。'}</p>`}
             <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;">
-              ${sig.url ? `<a class="btn-primary" href="${esc(sig.url)}" target="_blank" rel="noopener">原始链接 ↗</a>` : ''}
-              ${sig.archive_url ? `<a class="btn-quiet" href="${esc(sig.archive_url)}" target="_blank" rel="noopener">Spielzeit 归档 ↗</a>` : ''}
+              ${sig.url ? `<a class="btn-primary" href="${esc(sig.url)}" target="_blank" rel="noopener">${en ? 'Open Source ↗' : '原始链接 ↗'}</a>` : ''}
+              ${sig.archive_url ? `<a class="btn-quiet" href="${esc(sig.archive_url)}" target="_blank" rel="noopener">${en ? 'Snapshot ↗' : '归档快照 ↗'}</a>` : ''}
             </div>
           `;
           bodyBox.scrollTop = 0;
@@ -2955,6 +3260,7 @@
     (async function init() {
       const t = localStorage.getItem('werden-theme') || localStorage.getItem('atlas-theme');
       if (t) document.documentElement.setAttribute('data-theme', t);
+      applyStaticLang();
       updateBrowserTabTitle();
       renderHeaderMeta();
       renderTimelineView();

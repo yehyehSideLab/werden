@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generalized Schema & Build Integrity Verifier (Deterministic Guardrail for Human & AI Agent Migrations)."""
+"""Generalized Bilingual Schema & Build Integrity Verifier (Deterministic Guardrail for Human & AI Agent Migrations)."""
 from __future__ import annotations
 import json, re, sys
 from pathlib import Path
@@ -11,6 +11,16 @@ SITE = ROOT / "site"
 def fail(msg: str) -> None:
     print(f"[VERIFY FAIL] {msg}", file=sys.stderr)
     raise SystemExit(1)
+
+
+def valid_tag_label(label: str) -> bool:
+    s = (label or "").strip()
+    if not s:
+        return False
+    # ASCII / English tags: 2..22 chars; CJK / mixed tags: 2..8 chars (keeps D3 subtrack column crisp)
+    if all(ord(c) < 128 for c in s):
+        return 2 <= len(s) <= 22
+    return 2 <= len(s) <= 8
 
 
 def main() -> None:
@@ -25,7 +35,7 @@ def main() -> None:
     ov = json.loads(ov_raw[len("window.ATLAS_OVERVIEW=") : -1])
     bd = json.loads(bd_raw[len("window.ATLAS_BODIES=") : -1])
 
-    # 1. Dynamic Taxonomy schema check (supports 1..10 roots, 2..8 char leaf tags)
+    # 1. Dynamic Taxonomy schema check (supports 1..10 roots, English or Chinese leaf tags)
     tags = ov["catalog"]["tags"]
     roots = [t for t in tags if t.get("depth") == 1]
     leaves = [t for t in tags if t.get("depth") == 2]
@@ -36,8 +46,10 @@ def main() -> None:
     for t in leaves:
         if t.get("parent_id") not in root_ids:
             fail(f"Leaf tag '{t['name']}' references unknown parent_id '{t.get('parent_id')}'")
-        if not (2 <= len(t["name"]) <= 8):
-            fail(f"Leaf tag length out of 2..8 char bounds: {t['name']}")
+        if not valid_tag_label(t["name"]):
+            fail(f"Leaf tag length out of bounds (2..8 CJK or 2..22 ASCII): {t['name']}")
+        if t.get("name_en") and not valid_tag_label(t["name_en"]):
+            fail(f"Leaf tag name_en length out of bounds (2..22 ASCII): {t['name_en']}")
 
     # 2. Note metadata & date anti-corruption check
     date_re = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -55,7 +67,7 @@ def main() -> None:
         if n["id"] not in bd["docs"]:
             fail(f"Missing compiled body for {n['path']}")
 
-    # 3. Optional external signals schema check (guards Agent-generated _data/signals_snapshot.json.gz)
+    # 3. Optional external signals schema check
     for s in ov.get("signals", []):
         sid = s.get("id", "<missing-id>")
         if not date_re.match(str(s.get("date", ""))):
@@ -65,7 +77,7 @@ def main() -> None:
         if sid not in bd.get("signals", {}):
             fail(f"Signal '{sid}' missing from data-bodies.js")
 
-    # 4. Brand personalization & UI hygiene check
+    # 4. Personalization & bilingual UI hygiene check
     owner = (ov.get("config") or {}).get("ownerName") or ""
     if not owner:
         fail("Missing config.ownerName in data-overview.js")
@@ -73,15 +85,16 @@ def main() -> None:
     for bad in ("可能", "大概", "或许", "敬请期待", "赋能", "重塑", "开启全新"):
         if bad in ui_tpl:
             fail(f"Forbidden filler copy '{bad}' found in clean_ui_template.py")
-    for req_label in ("时间总览", "全知识库", "近 1 年", "L2+L3", "时间 ↓", "内化度", "活跃度"):
+    for req_label in ("Timeline", "Library", "L2+L3", "toggleLang()"):
         if req_label not in html:
-            fail(f"Required UI control label '{req_label}' missing from compiled index.html")
+            fail(f"Required bilingual UI control '{req_label}' missing from compiled index.html")
     if "n.kind = 'personal';" not in html:
         fail("OV.notes items must carry kind='personal'")
 
     print(
-        f"[VERIFY PASS] owner='{owner}' | {len(roots)} roots × {len(leaves)} tags | "
-        f"{len(ov['notes'])} notes | {len(ov['flomo'])} Flomo | {len(ov['signals'])} signals."
+        f"[VERIFY PASS] owner='{owner}' | locale='{(ov.get('config') or {}).get('defaultLocale', 'en')}' | "
+        f"{len(roots)} roots × {len(leaves)} tags | {len(ov['notes'])} notes | "
+        f"{len(ov['flomo'])} memos | {len(ov['signals'])} signals."
     )
 
 

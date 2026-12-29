@@ -1,6 +1,7 @@
 {
   "ownerName": "Alex",
-  "updatedAt": "2026-12-28 23:00",
+  "defaultLocale": "en",
+  "updatedAt": "2026-12-29 11:48",
   "totals": {
     "personal": 30,
     "signals": 100,
@@ -16,6 +17,7 @@
     {
       "id": "kb.01",
       "name": "思考与心智",
+      "name_en": "Mind & Cognition",
       "personal": 6,
       "l2_l3": 4,
       "signals": 20
@@ -23,6 +25,7 @@
     {
       "id": "kb.02",
       "name": "阅读与媒介",
+      "name_en": "Media & Systems",
       "personal": 6,
       "l2_l3": 4,
       "signals": 20
@@ -30,6 +33,7 @@
     {
       "id": "kb.03",
       "name": "创造与工程",
+      "name_en": "Craft & Engineering",
       "personal": 6,
       "l2_l3": 4,
       "signals": 20
@@ -37,6 +41,7 @@
     {
       "id": "kb.04",
       "name": "商业与决策",
+      "name_en": "Markets & Strategy",
       "personal": 6,
       "l2_l3": 3,
       "signals": 20
@@ -44,6 +49,7 @@
     {
       "id": "kb.05",
       "name": "生活与博物",
+      "name_en": "Life & Humanities",
       "personal": 6,
       "l2_l3": 4,
       "signals": 20
@@ -52,30 +58,35 @@
   "recentNotes": [
     {
       "title": "模拟导览：如何用这条时间轴安放并生长你的个人思考",
+      "title_en": "Interactive Tour: How to Grow Your Personal Thinking on One Plain-Text Timeline",
       "depth": "L3",
       "domain": "阅读与媒介",
       "date": "2026-12-20"
     },
     {
       "title": "用 AI Agent 接管存量笔记清洗：数据契约优于硬编码导入器",
+      "title_en": "Agent-Native Onboarding: Why Schema Contracts Beat Brittle Migration Scripts",
       "depth": "L3",
       "domain": "创造与工程",
       "date": "2026-12-05"
     },
     {
       "title": "年度个人精力与资源配置复盘：杠铃策略在工作与探索中的应用",
+      "title_en": "Annual Attention & Resource Review: Applying a Barbell Strategy to Craft and Exploration",
       "depth": "L3",
       "domain": "商业与决策",
       "date": "2026-11-15"
     },
     {
       "title": "秋日山脊线 22 公里单日徒步与背包减重复盘",
+      "title_en": "22km Autumn Ridgeline Day-Hike & Sub-4.5kg Pack Weight Review",
       "depth": "L2",
       "domain": "生活与博物",
       "date": "2026-10-26"
     },
     {
       "title": "从摘录 L0 到实战 L3：防止「收藏即学会」的四级内化标尺",
+      "title_en": "From L0 Clips to L3 Practice: A 4-Level Rubric Against the Collector's Fallacy",
       "depth": "L3",
       "domain": "思考与心智",
       "date": "2026-10-08"

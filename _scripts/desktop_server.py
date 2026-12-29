@@ -24,6 +24,12 @@ import refresh_indexes
 import verify_release
 
 LOCAL_LOCK = threading.Lock()
+ALLOWED_LOCAL_ORIGINS = {
+    "http://127.0.0.1:8765",
+    "http://localhost:8765",
+    "http://127.0.0.1",
+    "http://localhost",
+}
 
 
 def rebuild_local() -> None:
@@ -36,12 +42,19 @@ class KBDesktopHandler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(SITE_DIR), **kwargs)
 
+    def _is_trusted_local_origin(self) -> bool:
+        origin = (self.headers.get("Origin") or "").strip().rstrip("/")
+        if not origin:
+            return True
+        return origin in ALLOWED_LOCAL_ORIGINS or origin.startswith(("http://127.0.0.1:", "http://localhost:"))
+
     def end_headers(self):
         self.send_header("Cache-Control", "no-store, max-age=0")
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
-        self.send_header("Access-Control-Allow-Private-Network", "true")
+        origin = (self.headers.get("Origin") or "").strip().rstrip("/")
+        if origin and (origin in ALLOWED_LOCAL_ORIGINS or origin.startswith(("http://127.0.0.1:", "http://localhost:"))):
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type")
         super().end_headers()
 
     def do_OPTIONS(self):
@@ -75,6 +88,8 @@ class KBDesktopHandler(http.server.SimpleHTTPRequestHandler):
 
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
+        if not self._is_trusted_local_origin():
+            return self.send_json(403, {"ok": False, "error": "Cross-origin local API access denied"})
         try:
             payload = self.read_json_body()
             if parsed.path == "/api/pick-path":
